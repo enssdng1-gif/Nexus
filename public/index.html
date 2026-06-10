@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Modern Eğlence ve Proje Platformu</title>
+    <meta name="description" content="Nexus, eğlenceyi ve yaratıcılığı bir araya getiren modern bir platformdur.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar">
+        <div class="logo">
+            <h2>Nexus</h2>
+        </div>
+        <nav class="desktop-menu">
+            <ul>
+                <li><a href="#home" class="nav-link active">Ana Sayfa</a></li>
+                <li><a href="#games" class="nav-link">Oyunlar</a></li>
+                <li><a href="#projects" class="nav-link">Projeler</a></li>
+                <li><a href="#support" class="nav-link">Destek</a></li>
+                <li><a href="#contact" class="nav-link">İletişim</a></li>
+            </ul>
+        </nav>
+        <div class="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Panel -->
+    <div class="mobile-menu">
+        <ul>
+            <li><a href="#home" class="mobile-nav-link active">Ana Sayfa</a></li>
+            <li><a href="#games" class="mobile-nav-link">Oyunlar</a></li>
+            <li><a href="#projects" class="mobile-nav-link">Projeler</a></li>
+            <li><a href="#support" class="mobile-nav-link">Destek</a></li>
+            <li><a href="#contact" class="mobile-nav-link">İletişim</a></li>
+        </ul>
+    </div>
+
+    <main id="main-content">
+        <!-- Home Section -->
+        <section id="home" class="page-section active">
+            <div class="hero-container fade-in">
+                <div class="hero-text glass-panel">
+                    <h1 class="glow-text">Nexus</h1>
+                    <h3>Nexus Nedir?</h3>
+                    <p>Nexus, eğlenceyi ve yaratıcılığı bir araya getiren modern bir platformdur. İçerisinde arkadaşlarınla oynayabileceğin sosyal oyunlar, ilginç projeler ve günlük hayatı kolaylaştıran uygulamalar bulunur. Vampir Köylü gibi eğlenceli çok oyunculu deneyimlerden, göz kapanınca alarm çalan sistemler gibi faydalı projelere kadar birçok içerik burada seni bekliyor. Nexus sürekli gelişen ve yeni içeriklerle büyüyen bir ekosistemdir.</p>
+                </div>
+                <div class="hero-image">
+                    <img src="assets/ana ekran.png" alt="Nexus Ana Ekran" class="floating-img">
+                </div>
+            </div>
+
+            <div class="vampire-section slide-in">
+                <div class="vampire-text">
+                    <h2>Vampir Köylü</h2>
+                    <h4 class="cyan-text">Sosyal Strateji ve Dedektiflik Oyunu</h4>
+                    <p>Vampir Köylü, oyuncuların birbirlerini analiz ederek vampirleri bulmaya çalıştığı heyecan dolu bir sosyal çıkarım oyunudur. Her oyuncunun gizli bir rolü vardır. Köylüler vampirleri bulmaya çalışırken vampirler de kimliklerini gizleyerek oyunu kazanmaya çalışır. Strateji, dikkat ve takım çalışması bu oyunda başarının anahtarıdır.</p>
+                    <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-primary">Şimdi Oyna</a>
+                </div>
+                <div class="vampire-image">
+                    <img src="assets/vampir köylü.png" alt="Vampir Köylü" class="shadow-img">
+                </div>
+            </div>
+        </section>
+
+        <!-- Games Section -->
+        <section id="games" class="page-section">
+            <h2 class="section-title">Oyunlar</h2>
+            <div class="cards-container fade-in">
+                <div class="game-card glass-panel">
+                    <img src="assets/vampir köylü.png" alt="Vampir Köylü Oyunu">
+                    <div class="card-content">
+                        <h3>Vampir Köylü</h3>
+                        <p>Köylüler ve vampirler arasında geçen sosyal strateji oyunu.</p>
+                        <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-secondary">Oyna</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="page-section">
+            <div class="empty-state glass-panel fade-in">
+                <h2>Henüz proje bulunmuyor.</h2>
+                <a href="#home" class="btn-primary back-btn">Geri Dön</a>
+            </div>
+        </section>
+
+        <!-- Support Section -->
+        <section id="support" class="page-section">
+            <h2 class="section-title">Destek</h2>
+            <div class="form-container glass-panel fade-in">
+                <form id="contact-form">
+                    <div class="form-group">
+                        <label for="name">Ad Soyad</label>
+                        <input type="text" id="name" name="name" required placeholder="Adınız ve Soyadınız">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">E-posta</label>
+                        <input type="email" id="email" name="email" required placeholder="ornek@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Mesaj</label>
+                        <textarea id="message" name="message" rows="5" required placeholder="Mesajınızı buraya yazın..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary w-100">Gönder</button>
+                    <div id="form-status" class="status-message"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="page-section">
+            <h2 class="section-title">İletişim</h2>
+            <div class="social-container glass-panel fade-in">
+                <div class="instagram-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-instagram">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+                <h3>@enexs.qx0</h3>
+                <a href="https://instagram.com/enexs.qx0" target="_blank" class="btn-instagram">Instagram'da Takip Et</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
