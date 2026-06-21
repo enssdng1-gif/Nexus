@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eye Tracking Alarm</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-orange: #FF8A00;
+            --primary-cyan: #00C2FF;
+            --bg-color: #ffffff;
+            --text-color: #333333;
+            --surface-color: #f8f9fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            background: linear-gradient(90deg, var(--primary-orange), var(--primary-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background-color: var(--surface-color);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .back-btn:hover {
+            background-color: #eaeaea;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            border-radius: 16px;
+            overflow: hidden;
+            background-color: #000;
+            aspect-ratio: 4/3;
+            box-shadow: 0 10px 30px rgba(0,194,255,0.15);
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            transform: scaleX(-1);
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            justify-content: center;
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-start {
+            background-color: var(--primary-cyan);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,194,255,0.3);
+        }
+
+        .btn-start:hover {
+            background-color: #00a0d6;
+            transform: translateY(-2px);
+        }
+
+        .btn-stop {
+            background-color: var(--primary-orange);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255,138,0,0.3);
+        }
+
+        .btn-stop:hover {
+            background-color: #e07a00;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status-panel {
+            width: 100%;
+            background: var(--surface-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-label {
+            font-size: 0.875rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .status-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .alert-state {
+            color: var(--primary-orange);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            font-weight: 500;
+            color: var(--primary-cyan);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Eye Tracking Alarm</h1>
+        <a href="../index.html" class="back-btn">Geri Dön</a>
+    </header>
+
+    <div class="container">
+        <div class="video-container">
+            <video id="webcam" autoplay playsinline></video>
+            <canvas id="output_canvas"></canvas>
+            <div id="loading" class="loading-overlay">Model Yükleniyor...</div>
+        </div>
+
+        <div class="status-panel">
+            <div class="status-item">
+                <span class="status-label">Göz Durumu</span>
+                <span id="eyeStatus" class="status-value">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Kapalı Süre</span>
+                <span id="timeClosed" class="status-value">0.0s</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Alarm</span>
+                <span id="alarmStatus" class="status-value">Kapalı</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button id="startBtn" class="btn-start">Kamerayı Aç & Başla</button>
+            <button id="stopBtn" class="btn-stop" disabled>Durdur</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import {
+            FaceLandmarker,
+            FilesetResolver
+        } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/vision_bundle.js";
+
+        const video = document.getElementById("webcam");
+        const canvasElement = document.getElementById("output_canvas");
+        const canvasCtx = canvasElement.getContext("2d");
+        const startBtn = document.getElementById("startBtn");
+        const stopBtn = document.getElementById("stopBtn");
+        const eyeStatusEl = document.getElementById("eyeStatus");
+        const timeClosedEl = document.getElementById("timeClosed");
+        const alarmStatusEl = document.getElementById("alarmStatus");
+        const loadingEl = document.getElementById("loading");
+
+        let faceLandmarker;
+        let runningMode = "VIDEO";
+        let isWebcamRunning = false;
+        let lastVideoTime = -1;
+        let animationId = null;
+
+        // Alarm logic variables
+        let eyesClosedStartTime = null;
+        const ALARM_THRESHOLD_MS = 3000;
+        let isAlarmPlaying = false;
+        let audioContext;
+        let oscillator;
+        let gainNode;
+        let alarmInterval;
+
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playAlarm() {
+            if (isAlarmPlaying) return;
+            isAlarmPlaying = true;
+            alarmStatusEl.textContent = "ÇALIYOR!";
+            alarmStatusEl.classList.add("alert-state");
+
+            oscillator = audioContext.createOscillator();
+            gainNode = audioContext.createGain();
+            
+            oscillator.type = 'square';
+            oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            
+            alarmInterval = setInterval(() => {
+                if(!isAlarmPlaying) return;
+                gainNode.gain.setTargetAtTime(0.5, audioContext.currentTime, 0.05);
+                setTimeout(() => {
+                    if(!isAlarmPlaying) return;
+                    gainNode.gain.setTargetAtTime(0, audioContext.currentTime, 0.05);
+                }, 250);
+            }, 500);
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.start();
+        }
+
+        function stopAlarm() {
+            if (!isAlarmPlaying) return;
+            isAlarmPlaying = false;
+            alarmStatusEl.textContent = "Kapalı";
+            alarmStatusEl.classList.remove("alert-state");
+            
+            clearInterval(alarmInterval);
+            
+            if (gainNode) {
+                gainNode.gain.setTargetAtTime(0, audioContext.currentTime, 0.1);
+            }
+            if (oscillator) {
+                setTimeout(() => {
+                    try { oscillator.stop(); } catch(e){}
+                    oscillator.disconnect();
+                }, 200);
+            }
+        }
+
+        async function createFaceLandmarker() {
+            const vision = await FilesetResolver.forVisionTasks(
+                "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+            );
+            faceLandmarker = await FaceLandmarker.createFromOptions(vision, {
+                baseOptions: {
+                    modelAssetPath: `https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task`,
+                    delegate: "GPU"
+                },
+                outputFaceBlendshapes: true,
+                runningMode: runningMode,
+                numFaces: 1
+            });
+        }
+
+        startBtn.addEventListener("click", async () => {
+            initAudio();
+            if (!faceLandmarker) {
+                loadingEl.style.display = "flex";
+                await createFaceLandmarker();
+                loadingEl.style.display = "none";
+            }
+            
+            if (isWebcamRunning) return;
+            
+            const constraints = { video: true };
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                video.srcObject = stream;
+                video.addEventListener("loadeddata", predictWebcam);
+                isWebcamRunning = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+            } catch (err) {
+                console.error("Kamera erişimi reddedildi veya bulunamadı:", err);
+                alert("Kamera erişimi sağlanamadı!");
+            }
+        });
+
+        stopBtn.addEventListener("click", () => {
+            isWebcamRunning = false;
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+            video.srcObject = null;
+            if (animationId) {
+                window.cancelAnimationFrame(animationId);
+            }
+            canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            stopAlarm();
+            eyesClosedStartTime = null;
+            timeClosedEl.textContent = "0.0s";
+            eyeStatusEl.textContent = "-";
+        });
+
+        async function predictWebcam() {
+            canvasElement.width = video.videoWidth;
+            canvasElement.height = video.videoHeight;
+
+            let startTimeMs = performance.now();
+            if (lastVideoTime !== video.currentTime) {
+                lastVideoTime = video.currentTime;
+                const results = faceLandmarker.detectForVideo(video, startTimeMs);
+                
+                canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+                
+                if (results.faceBlendshapes && results.faceBlendshapes.length > 0) {
+                    const blendshapes = results.faceBlendshapes[0].categories;
+                    
+                    const eyeBlinkLeft = blendshapes.find(shape => shape.categoryName === "eyeBlinkLeft")?.score || 0;
+                    const eyeBlinkRight = blendshapes.find(shape => shape.categoryName === "eyeBlinkRight")?.score || 0;
+                    
+                    const BLINK_THRESHOLD = 0.5;
+                    const isClosed = eyeBlinkLeft > BLINK_THRESHOLD && eyeBlinkRight > BLINK_THRESHOLD;
+
+                    if (isClosed) {
+                        eyeStatusEl.textContent = "Kapalı";
+                        eyeStatusEl.style.color = "var(--primary-orange)";
+                        
+                        if (!eyesClosedStartTime) {
+                            eyesClosedStartTime = performance.now();
+                        }
+                        
+                        const closedDuration = performance.now() - eyesClosedStartTime;
+                        timeClosedEl.textContent = (closedDuration / 1000).toFixed(1) + "s";
+                        
+                        if (closedDuration >= ALARM_THRESHOLD_MS && !isAlarmPlaying) {
+                            playAlarm();
+                        }
+                    } else {
+                        eyeStatusEl.textContent = "Açık";
+                        eyeStatusEl.style.color = "var(--primary-cyan)";
+                        eyesClosedStartTime = null;
+                        timeClosedEl.textContent = "0.0s";
+                        stopAlarm();
+                    }
+                } else {
+                    eyeStatusEl.textContent = "Yüz Bulunamadı";
+                    eyeStatusEl.style.color = "#999";
+                    eyesClosedStartTime = null;
+                    stopAlarm();
+                }
+            }
+
+            if (isWebcamRunning) {
+                animationId = window.requestAnimationFrame(predictWebcam);
+            }
+        }
+    </script>
+</body>
+</html>

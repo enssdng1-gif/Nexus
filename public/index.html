@@ -3,15 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus - Modern Eğlence ve Proje Platformu</title>
-    <meta name="description" content="Nexus, eğlenceyi ve yaratıcılığı bir araya getiren modern bir platformdur.">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <title>Nexus - Oyunlar ve Projelerin Yeni Merkezi</title>
+    <meta name="description" content="Nexus, eğlenceyi ve üretkenliği tek platformda buluşturan modern bir dijital merkezdir.">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
     <!-- Header / Navbar -->
-    <header class="navbar">
+    <header class="navbar" id="navbar">
         <div class="logo">
             <h2>Nexus</h2>
         </div>
@@ -24,6 +23,7 @@
                 <li><a href="#contact" class="nav-link">İletişim</a></li>
             </ul>
         </nav>
+        <a href="#home" class="btn-start">Başla</a>
         <div class="hamburger">
             <span class="bar"></span>
             <span class="bar"></span>
@@ -44,41 +44,136 @@
 
     <main id="main-content">
         <!-- Home Section -->
-        <section id="home" class="page-section active">
-            <div class="hero-container fade-in">
-                <div class="hero-text glass-panel">
-                    <h1 class="glow-text">Nexus</h1>
-                    <h3>Nexus Nedir?</h3>
-                    <p>Nexus, eğlenceyi ve yaratıcılığı bir araya getiren modern bir platformdur. İçerisinde arkadaşlarınla oynayabileceğin sosyal oyunlar, ilginç projeler ve günlük hayatı kolaylaştıran uygulamalar bulunur. Vampir Köylü gibi eğlenceli çok oyunculu deneyimlerden, göz kapanınca alarm çalan sistemler gibi faydalı projelere kadar birçok içerik burada seni bekliyor. Nexus sürekli gelişen ve yeni içeriklerle büyüyen bir ekosistemdir.</p>
+        <section id="home" class="page-section active" style="padding-top: 0;">
+            <div class="hero-wrapper">
+                <!-- Abstract blobs -->
+                <div class="shape-blob blob-1"></div>
+                <div class="shape-blob blob-2"></div>
+
+                <div class="hero-container">
+                    <div class="hero-text reveal">
+                        <h1>Nexus</h1>
+                        <h2>Oyunlar ve Projelerin Yeni Merkezi</h2>
+                        <p>Nexus, eğlenceyi ve üretkenliği tek platformda buluşturan modern bir dijital merkezdir. Arkadaşlarınla oynayabileceğin sosyal oyunlardan günlük hayatı kolaylaştıran projelere kadar birçok içerik burada seni bekliyor. Sürekli gelişen yapısıyla her zaman yeni deneyimler sunar.</p>
+                        <div class="hero-buttons">
+                            <a href="#games" class="btn-primary">Oyunları Keşfet</a>
+                            <a href="#features" class="btn-secondary">Daha Fazla Bilgi</a>
+                        </div>
+                    </div>
+                    
+                    <div class="hero-image-wrapper reveal">
+                        <div class="glass-card-bg"></div>
+                        <img src="assets/ana ekran.png" alt="Nexus Platform" class="hero-image">
+                    </div>
                 </div>
-                <div class="hero-image">
-                    <img src="assets/ana ekran.png" alt="Nexus Ana Ekran" class="floating-img">
+
+                <!-- SVG Wave Divider -->
+                <div class="wave-divider">
+                    <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
+                        <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V120H0Z" fill="#FFFFFF"></path>
+                    </svg>
                 </div>
             </div>
 
-            <div class="vampire-section slide-in">
-                <div class="vampire-text">
-                    <h2>Vampir Köylü</h2>
-                    <h4 class="cyan-text">Sosyal Strateji ve Dedektiflik Oyunu</h4>
-                    <p>Vampir Köylü, oyuncuların birbirlerini analiz ederek vampirleri bulmaya çalıştığı heyecan dolu bir sosyal çıkarım oyunudur. Her oyuncunun gizli bir rolü vardır. Köylüler vampirleri bulmaya çalışırken vampirler de kimliklerini gizleyerek oyunu kazanmaya çalışır. Strateji, dikkat ve takım çalışması bu oyunda başarının anahtarıdır.</p>
-                    <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-primary">Şimdi Oyna</a>
+            <!-- Features Section -->
+            <div id="features" class="features-section">
+                <div class="features-grid">
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🎮</div>
+                        <h3>Eğlenceli Oyunlar</h3>
+                        <p>Arkadaşlarınla birlikte oynayabileceğin sosyal ve rekabetçi oyunlar.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">🚀</div>
+                        <h3>Faydalı Projeler</h3>
+                        <p>Günlük yaşamı kolaylaştıracak yenilikçi uygulamalar.</p>
+                    </div>
+                    <div class="feature-card reveal">
+                        <div class="feature-icon">⚡</div>
+                        <h3>Sürekli Güncellenen İçerikler</h3>
+                        <p>Platform düzenli olarak yeni oyunlar ve projelerle genişler.</p>
+                    </div>
                 </div>
-                <div class="vampire-image">
-                    <img src="assets/vampir köylü.png" alt="Vampir Köylü" class="shadow-img">
+            </div>
+
+            <!-- Vampire Section -->
+            <div class="vampire-section">
+                <div class="vampire-image-container reveal">
+                    <img src="assets/vampir köylü.png" alt="Vampir Köylü Oyunu" class="vampire-img">
+                </div>
+                <div class="vampire-content reveal">
+                    <span class="badge">POPÜLER OYUN</span>
+                    <h2>Vampir Köylü</h2>
+                    <h4>Strateji • Takım Oyunu • Eğlence</h4>
+                    <p>Vampir Köylü, oyuncuların birbirlerinin rollerini tahmin etmeye çalıştığı heyecan dolu bir sosyal strateji oyunudur. Köylüler vampirleri bulmaya çalışırken vampirler kimliklerini gizleyerek oyunu kazanmaya çalışır. Strateji, dikkat ve iletişim becerileri oyunun temelini oluşturur.</p>
+                    <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-primary">Şimdi Oyna</a>
                 </div>
             </div>
         </section>
 
         <!-- Games Section -->
         <section id="games" class="page-section">
-            <h2 class="section-title">Oyunlar</h2>
-            <div class="cards-container fade-in">
-                <div class="game-card glass-panel">
-                    <img src="assets/vampir köylü.png" alt="Vampir Köylü Oyunu">
-                    <div class="card-content">
+            <div class="page-header reveal">
+                <h2 class="page-title">Oyunlar</h2>
+                <p class="page-subtitle">Nexus'ta yer alan çok oyunculu ve tek oyunculu oyunları keşfedin.</p>
+            </div>
+            
+            <div style="max-width: 1200px; margin: 0 auto 2rem; padding: 0 5%;" class="reveal">
+                <h3 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--primary);">Çok Oyunculu Oyunlar</h3>
+            </div>
+            <div class="games-grid" style="padding-top: 0;">
+                <div class="game-card-large reveal">
+                    <img src="assets/vampir köylü.png" alt="Vampir Köylü" class="game-card-img" onerror="this.src='https://via.placeholder.com/450x250?text=Vampir+Köylü'">
+                    <div class="game-card-info">
                         <h3>Vampir Köylü</h3>
                         <p>Köylüler ve vampirler arasında geçen sosyal strateji oyunu.</p>
-                        <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-secondary">Oyna</a>
+                        <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1611996575749-79a3a250f948?q=80&w=450&auto=format&fit=crop" alt="XOX Multiplayer" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>XOX (Tic-Tac-Toe)</h3>
+                        <p>Arkadaşınla aynı oda kodunu girerek gerçek zamanlı kapış.</p>
+                        <a href="games/xox.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?q=80&w=450&auto=format&fit=crop" alt="Sayı Tahmini" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Sayı Tahmini (Online)</h3>
+                        <p>Rakibinin tuttuğu gizli sayıyı bulmaya çalış.</p>
+                        <a href="games/sayi-tahmin.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+            </div>
+
+            <div style="max-width: 1200px; margin: 3rem auto 2rem; padding: 0 5%;" class="reveal">
+                <h3 style="font-size: 1.8rem; margin-bottom: 1.5rem; color: var(--secondary-cyan);">Tek Oyunculu Oyunlar</h3>
+            </div>
+            <div class="games-grid" style="padding-top: 0;">
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=450&auto=format&fit=crop" alt="Snake" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Yılan (Snake)</h3>
+                        <p>Klasik yılan oyununun modern arayüzlü versiyonu.</p>
+                        <a href="games/snake.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?q=80&w=450&auto=format&fit=crop" alt="2048" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>2048 Bulmaca</h3>
+                        <p>Sayıları birleştirerek 2048 karosuna ulaşmaya çalış.</p>
+                        <a href="games/2048.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=450&auto=format&fit=crop" alt="Hafıza Kartları" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Hafıza Kartları</h3>
+                        <p>Kartların yerini aklında tut ve çiftleri eşleştir.</p>
+                        <a href="games/memory.html" class="btn-primary">Oyna</a>
                     </div>
                 </div>
             </div>
@@ -86,51 +181,121 @@
 
         <!-- Projects Section -->
         <section id="projects" class="page-section">
-            <div class="empty-state glass-panel fade-in">
-                <h2>Henüz proje bulunmuyor.</h2>
-                <a href="#home" class="btn-primary back-btn">Geri Dön</a>
+            <div class="page-header reveal">
+                <h2 class="page-title">Projeler</h2>
+                <p class="page-subtitle">Günlük yaşamı kolaylaştıran modern araçlar ve projeler.</p>
+            </div>
+            <div class="games-grid">
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1512314889357-e157c22f938d?q=80&w=450&auto=format&fit=crop" alt="Göz Takip Alarmı" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Göz Takip Alarmı</h3>
+                        <p>Kameradan gözlerini takip eder, uykuya dalarsan alarm çalar.</p>
+                        <a href="projects/goz-takip.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?q=80&w=450&auto=format&fit=crop" alt="Pomodoro Timer" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Pomodoro Asistanı</h3>
+                        <p>Çalışma ve mola sürelerini yöneterek odaklanmanı artır.</p>
+                        <a href="projects/pomodoro.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1614064641913-6b05f41fc59c?q=80&w=450&auto=format&fit=crop" alt="Şifre Oluşturucu" class="game-card-img">
+                    <div class="game-card-info">
+                        <h3>Modern Şifre Üretici</h3>
+                        <p>Kırılması zor, tamamen rastgele ve güvenli şifreler yarat.</p>
+                        <a href="projects/sifre.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
             </div>
         </section>
 
         <!-- Support Section -->
         <section id="support" class="page-section">
-            <h2 class="section-title">Destek</h2>
-            <div class="form-container glass-panel fade-in">
-                <form id="contact-form">
-                    <div class="form-group">
-                        <label for="name">Ad Soyad</label>
-                        <input type="text" id="name" name="name" required placeholder="Adınız ve Soyadınız">
+            <div class="page-header reveal">
+                <h2 class="page-title">Destek</h2>
+                <p class="page-subtitle">Bize ulaşın, en kısa sürede dönüş yapalım.</p>
+            </div>
+            <div class="support-section">
+                <div class="form-wrapper reveal">
+                    <form id="contact-form">
+                        <div class="form-group">
+                            <label for="name">Ad Soyad</label>
+                            <input type="text" id="name" name="name" required placeholder="Adınız ve Soyadınız">
+                        </div>
+                        <div class="form-group">
+                            <label for="email">E-posta</label>
+                            <input type="email" id="email" name="email" required placeholder="ornek@email.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Mesaj</label>
+                            <textarea id="message" name="message" rows="5" required placeholder="Mesajınızı buraya yazın..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-100" style="padding: 16px;">Gönder</button>
+                    </form>
+                    
+                    <div class="success-animation" id="success-message">
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                        </svg>
+                        <h3 style="margin-top: 1rem; color: #4bb71b;">Mesajınız Gönderildi!</h3>
+                        <p style="color: var(--text-muted);">En kısa sürede sizinle iletişime geçeceğiz.</p>
+                        <button class="btn-secondary" id="btn-form-reset" style="margin-top: 1.5rem;">Yeni Mesaj Gönder</button>
                     </div>
-                    <div class="form-group">
-                        <label for="email">E-posta</label>
-                        <input type="email" id="email" name="email" required placeholder="ornek@email.com">
-                    </div>
-                    <div class="form-group">
-                        <label for="message">Mesaj</label>
-                        <textarea id="message" name="message" rows="5" required placeholder="Mesajınızı buraya yazın..."></textarea>
-                    </div>
-                    <button type="submit" class="btn-primary w-100">Gönder</button>
-                    <div id="form-status" class="status-message"></div>
-                </form>
+                </div>
             </div>
         </section>
 
         <!-- Contact Section -->
         <section id="contact" class="page-section">
-            <h2 class="section-title">İletişim</h2>
-            <div class="social-container glass-panel fade-in">
-                <div class="instagram-logo">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-instagram">
-                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                    </svg>
+            <div class="contact-section">
+                <div class="contact-card reveal">
+                    <div class="instagram-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </div>
+                    <h3>@enexs.qx0</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Bizi Instagram üzerinden takip edebilir ve yeniliklerden anında haberdar olabilirsiniz.</p>
+                    <a href="https://instagram.com/enexs.qx0" target="_blank" class="btn-primary w-100">Instagram Profilini Aç</a>
                 </div>
-                <h3>@enexs.qx0</h3>
-                <a href="https://instagram.com/enexs.qx0" target="_blank" class="btn-instagram">Instagram'da Takip Et</a>
             </div>
         </section>
     </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h2>Nexus</h2>
+                <p>Oyunlar ve projelerin buluşma noktası. Modern eğlence platformu.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Hızlı Bağlantılar</h4>
+                <ul>
+                    <li><a href="#home">Ana Sayfa</a></li>
+                    <li><a href="#games">Oyunlar</a></li>
+                    <li><a href="#projects">Projeler</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>İletişim</h4>
+                <ul>
+                    <li><a href="#support">Destek</a></li>
+                    <li><a href="https://instagram.com/enexs.qx0" target="_blank">Instagram</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Nexus Platform. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
 
     <script src="js/main.js"></script>
 </body>

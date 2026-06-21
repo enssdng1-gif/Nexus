@@ -1,4 +1,15 @@
 document.addEventListener('DOMContentLoaded', () => {
+    // --- Navbar Scroll Effect ---
+    const navbar = document.getElementById('navbar');
+    
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+            navbar.classList.add('scrolled');
+        } else {
+            navbar.classList.remove('scrolled');
+        }
+    });
+
     // --- Navigation and Page Switching ---
     const hamburger = document.querySelector('.hamburger');
     const mobileMenu = document.querySelector('.mobile-menu');
@@ -6,13 +17,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageSections = document.querySelectorAll('.page-section');
 
     // Toggle Hamburger
-    hamburger.addEventListener('click', () => {
-        hamburger.classList.toggle('active');
-        mobileMenu.classList.toggle('open');
-    });
+    if (hamburger) {
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            mobileMenu.classList.toggle('open');
+        });
+    }
 
     // Handle Navigation
     function navigateTo(targetId) {
+        // Special case: if target is "features", we don't hide sections, just scroll.
+        if (targetId === 'features') {
+            const featuresSection = document.getElementById('features');
+            if (featuresSection) {
+                featuresSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            return;
+        }
+
         // Hide all sections
         pageSections.forEach(section => {
             section.classList.remove('active');
@@ -22,7 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const targetSection = document.getElementById(targetId);
         if (targetSection) {
             targetSection.classList.add('active');
-            window.scrollTo(0, 0);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         // Update active class on links
@@ -34,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Close mobile menu if open
-        if (mobileMenu.classList.contains('open')) {
+        if (mobileMenu && mobileMenu.classList.contains('open')) {
             hamburger.classList.remove('active');
             mobileMenu.classList.remove('open');
         }
@@ -43,50 +65,58 @@ document.addEventListener('DOMContentLoaded', () => {
         triggerAnimations();
     }
 
-    // Attach click events to nav links and the 'Geri Dön' button
+    // Attach click events to nav links and buttons
     const allLinks = document.querySelectorAll('a[href^="#"]');
     allLinks.forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
             const targetId = link.getAttribute('href').substring(1);
-            navigateTo(targetId);
+            if(targetId) {
+                navigateTo(targetId);
+            }
         });
     });
 
     // --- Scroll Animations (Intersection Observer) ---
-    const animElements = document.querySelectorAll('.fade-in, .slide-in');
+    const animElements = document.querySelectorAll('.reveal');
     
     function triggerAnimations() {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    entry.target.classList.add('appear');
+                    entry.target.classList.add('active');
                     observer.unobserve(entry.target);
                 }
             });
         }, {
-            threshold: 0.1
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
         });
 
         animElements.forEach(el => {
-            // Remove appear class to reset animation when switching tabs
-            el.classList.remove('appear');
-            observer.observe(el);
+            // Remove active class to reset animation when switching tabs
+            el.classList.remove('active');
+            // Small timeout to allow browser to register the removal before re-observing
+            setTimeout(() => {
+                observer.observe(el);
+            }, 10);
         });
     }
 
     // Initial trigger
     triggerAnimations();
 
-    // --- Form Submission ---
+    // --- Support Form Submission ---
     const contactForm = document.getElementById('contact-form');
-    const formStatus = document.getElementById('form-status');
+    const successMessage = document.getElementById('success-message');
+    const btnFormReset = document.getElementById('btn-form-reset');
 
     if (contactForm) {
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
             const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
             submitBtn.disabled = true;
             submitBtn.textContent = 'Gönderiliyor...';
             
@@ -107,25 +137,33 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const result = await response.json();
 
-                formStatus.classList.remove('status-success', 'status-error');
-                
                 if (result.success) {
-                    formStatus.textContent = result.message;
-                    formStatus.classList.add('status-success');
+                    // Hide form and show success animation
+                    contactForm.style.display = 'none';
+                    successMessage.classList.add('active');
                     contactForm.reset();
                 } else {
-                    formStatus.textContent = result.message || 'Bir hata oluştu.';
-                    formStatus.classList.add('status-error');
+                    alert(result.message || 'Bir hata oluştu.');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                formStatus.classList.remove('status-success');
-                formStatus.classList.add('status-error');
-                formStatus.textContent = 'Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.';
+                alert('Sunucuya bağlanılamadı. Lütfen daha sonra tekrar deneyin.');
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = 'Gönder';
+                submitBtn.textContent = originalText;
             }
         });
+    }
+
+    if (btnFormReset) {
+        btnFormReset.addEventListener('click', () => {
+            successMessage.classList.remove('active');
+            contactForm.style.display = 'block';
+        });
+    }
+
+    // Initial trigger for scroll class in case page is refreshed midway
+    if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
     }
 });

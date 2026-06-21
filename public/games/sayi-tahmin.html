@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayı Tahmini Multiplayer</title>
+    <!-- Modern Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- UI framework / CSS -->
+    <style>
+        /* CSS reset & variables */
+        :root {
+            --bg-color: #ffffff;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --accent-orange: #FF8A00;
+            --accent-cyan: #00C2FF;
+            --border-color: #e5e7eb;
+            --surface-color: #f9fafb;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at top right, rgba(0, 194, 255, 0.08), transparent 50%),
+                              radial-gradient(circle at bottom left, rgba(255, 138, 0, 0.08), transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 440px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(229, 231, 235, 0.5);
+            border-radius: 28px;
+            padding: 48px 40px;
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.2s ease;
+            background-color: var(--surface-color);
+            outline: none;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        input:focus {
+            border-color: var(--accent-cyan);
+            background-color: var(--bg-color);
+            box-shadow: 0 0 0 4px rgba(0, 194, 255, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            letter-spacing: 0.01em;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-orange), var(--accent-cyan));
+            color: white;
+            box-shadow: 0 8px 20px rgba(0, 194, 255, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 194, 255, 0.35);
+        }
+        
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .back-link {
+            position: absolute;
+            top: -48px;
+            left: 0;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            transition: color 0.2s;
+            background: rgba(255,255,255,0.8);
+            padding: 8px 16px;
+            border-radius: 99px;
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+
+        .back-link svg {
+            margin-right: 6px;
+            width: 18px;
+            height: 18px;
+        }
+
+        .screen {
+            display: none;
+            animation: slideUpFade 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .log-container {
+            margin-top: 24px;
+            max-height: 220px;
+            overflow-y: auto;
+            text-align: left;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            background-color: var(--surface-color);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .log-entry {
+            margin-bottom: 12px;
+            font-size: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            line-height: 1.4;
+        }
+        
+        .log-entry:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .badge.cyan { background-color: rgba(0, 194, 255, 0.1); color: #009acc; }
+        .badge.orange { background-color: rgba(255, 138, 0, 0.1); color: #cc6e00; }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .status {
+            font-size: 15px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-weight: 500;
+            padding: 12px;
+            background: var(--surface-color);
+            border-radius: 12px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d1d5db;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="../index.html" class="back-link">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Geri Dön
+    </a>
+
+    <!-- Screen 1: Join Room -->
+    <div id="screen-join" class="screen active">
+        <span class="badge cyan">Çok Oyunculu</span>
+        <h1>Sayı Tahmini</h1>
+        <p class="subtitle">Oynamak için bir oda kodu belirleyin.</p>
+        
+        <div class="input-group">
+            <label for="room-code">Oda Kodu</label>
+            <input type="text" id="room-code" placeholder="Örn: gizli-oda" autocomplete="off">
+        </div>
+        
+        <button class="btn-primary" onclick="joinRoom()">Odaya Katıl</button>
+    </div>
+
+    <!-- Screen 2: Set Secret Number -->
+    <div id="screen-setup" class="screen">
+        <span class="badge orange">Hazırlık Aşaması</span>
+        <h1>Sırrını Belirle</h1>
+        <p class="subtitle">1 ile 100 arasında gizli bir sayı tut.</p>
+        
+        <div class="input-group">
+            <label for="secret-number">Senin Sayın</label>
+            <input type="number" id="secret-number" min="1" max="100" placeholder="1-100 arası">
+        </div>
+        
+        <button class="btn-primary" onclick="setSecret()">Sayımı Onayla</button>
+    </div>
+
+    <!-- Screen 3: Game Board -->
+    <div id="screen-game" class="screen">
+        <h1 id="game-title">Oyun Başladı!</h1>
+        <div class="status" id="game-status">Rakibin hamlesi bekleniyor...</div>
+        
+        <div class="input-group">
+            <label for="guess-input">Tahminin</label>
+            <input type="number" id="guess-input" min="1" max="100" placeholder="Rakibin sayısını tahmin et">
+        </div>
+        
+        <button class="btn-primary" id="btn-guess" onclick="makeGuess()">Tahmin Et</button>
+        
+        <div class="log-container" id="game-log"></div>
+    </div>
+    
+    <!-- Screen 4: Game Over -->
+    <div id="screen-end" class="screen">
+        <h1 id="end-title">Oyun Bitti!</h1>
+        <p class="subtitle" id="end-message">Sonuçlar</p>
+        <button class="btn-primary" onclick="location.reload()">Tekrar Oyna</button>
+    </div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    let socket;
+    let room = '';
+    let mySecret = null;
+    let myTurn = false;
+    let isConnected = false;
+    let opponentReady = false;
+    let amIReady = false;
+    let playerId = Math.random().toString(36).substring(2, 10);
+
+    try {
+        socket = io();
+        socket.on('connect', () => { isConnected = true; });
+        socket.on('gameAction', handleGameAction);
+    } catch(e) {
+        console.warn('Socket.io bulunamadı. Sunucu tarafı aktif olmayabilir.');
+    }
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function addLog(message, isMe = false) {
+        const logContainer = document.getElementById('game-log');
+        const entry = document.createElement('div');
+        entry.className = 'log-entry';
+        const authorColor = isMe ? 'var(--accent-cyan)' : 'var(--accent-orange)';
+        entry.innerHTML = `<strong style="color: ${authorColor}">${isMe ? 'Sen' : 'Rakip'}:</strong> ${message}`;
+        logContainer.prepend(entry);
+    }
+
+    function joinRoom() {
+        const input = document.getElementById('room-code').value.trim();
+        if (!input) return alert('Lütfen bir oda kodu girin.');
+        room = input;
+        
+        if (socket && isConnected) {
+            socket.emit('joinRoom', room);
+            socket.emit('gameAction', { room, action: 'join', sender: playerId });
+        }
+        showScreen('screen-setup');
+    }
+
+    function setSecret() {
+        const num = parseInt(document.getElementById('secret-number').value);
+        if (isNaN(num) || num < 1 || num > 100) return alert('Lütfen 1 ile 100 arasında bir sayı girin.');
+        
+        mySecret = num;
+        amIReady = true;
+        
+        if (socket && isConnected) {
+            socket.emit('gameAction', { room, action: 'ready', sender: playerId });
+        }
+        
+        showScreen('screen-game');
+        updateGameStatus();
+    }
+
+    function updateGameStatus() {
+        const statusEl = document.getElementById('game-status');
+        const btnGuess = document.getElementById('btn-guess');
+        
+        if (!opponentReady) {
+            statusEl.innerText = '⏳ Rakibin odaya katılıp sayısını seçmesi bekleniyor...';
+            btnGuess.disabled = true;
+        } else if (myTurn) {
+            statusEl.innerText = '🎯 Senin sıran! Bir tahminde bulun.';
+            statusEl.style.color = '#009acc';
+            statusEl.style.backgroundColor = 'rgba(0, 194, 255, 0.05)';
+            statusEl.style.border = '1px solid rgba(0, 194, 255, 0.2)';
+            btnGuess.disabled = false;
+        } else {
+            statusEl.innerText = '⏳ Rakibin tahmini bekleniyor...';
+            statusEl.style.color = 'var(--text-secondary)';
+            statusEl.style.backgroundColor = 'var(--surface-color)';
+            statusEl.style.border = 'none';
+            btnGuess.disabled = true;
+        }
+    }
+
+    function makeGuess() {
+        if (!myTurn || !opponentReady) return;
+        
+        const num = parseInt(document.getElementById('guess-input').value);
+        if (isNaN(num) || num < 1 || num > 100) return alert('Geçerli bir sayı girin.');
+        
+        if (socket && isConnected) {
+            socket.emit('gameAction', { room, action: 'guess', data: num, sender: playerId });
+        } else {
+            addLog(`Test: ${num} tahmin edildi.`, true);
+        }
+        
+        document.getElementById('guess-input').value = '';
+        myTurn = false;
+        updateGameStatus();
+    }
+
+    function handleGameAction(payload) {
+        if (payload.room !== room) return;
+        if (payload.sender === playerId) return;
+        
+        const { action, data } = payload;
+        
+        if (action === 'join') {
+            if (amIReady) {
+                socket.emit('gameAction', { room, action: 'ready', sender: playerId });
+            }
+        }
+        else if (action === 'ready') {
+            opponentReady = true;
+            if (amIReady && !myTurn && document.querySelectorAll('.log-entry').length === 0) {
+                 myTurn = true;
+            }
+            updateGameStatus();
+            addLog('Odaya katıldı ve hazır!', false);
+        }
+        else if (action === 'guess') {
+            const guess = parseInt(data);
+            addLog(`${guess} sayısını tahmin etti.`, false);
+            
+            let result = '';
+            let isGameOver = false;
+            
+            if (guess === mySecret) {
+                result = 'correct';
+                isGameOver = true;
+            } else if (guess < mySecret) {
+                result = 'higher';
+            } else {
+                result = 'lower';
+            }
+            
+            socket.emit('gameAction', { room, action: 'result', data: result, sender: playerId, guessVal: guess });
+            
+            if (isGameOver) {
+                endGame(false, guess);
+            } else {
+                myTurn = true;
+                updateGameStatus();
+            }
+        }
+        else if (action === 'result') {
+            const result = data;
+            const guessVal = payload.guessVal;
+            
+            if (result === 'correct') {
+                addLog(`Tebrikler! ${guessVal} doğru tahmindi.`, true);
+                endGame(true, guessVal);
+            } else if (result === 'higher') {
+                addLog(`${guessVal} tahminin yanlış. Daha BÜYÜK bir sayı söyle (Higher).`, true);
+            } else if (result === 'lower') {
+                addLog(`${guessVal} tahminin yanlış. Daha KÜÇÜK bir sayı söyle (Lower).`, true);
+            }
+        }
+    }
+
+    function endGame(isWinner, finalNumber) {
+        showScreen('screen-end');
+        const title = document.getElementById('end-title');
+        const msg = document.getElementById('end-message');
+        
+        if (isWinner) {
+            title.innerText = 'Kazandın! 🎉';
+            title.style.background = 'linear-gradient(135deg, #00C2FF, #0077FF)';
+            msg.innerText = `Harika iş! Rakibinin sayısını (${finalNumber}) başarıyla buldun.`;
+        } else {
+            title.innerText = 'Kaybettin! 💔';
+            title.style.background = 'linear-gradient(135deg, #FF8A00, #FF3300)';
+            msg.innerText = `Rakibin senin gizli sayını (${finalNumber}) buldu. Bir dahaki sefere!`;
+        }
+        
+        title.style.webkitBackgroundClip = 'text';
+        title.style.webkitTextFillColor = 'transparent';
+    }
+</script>
+</body>
+</html>

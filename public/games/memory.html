@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hafıza Kartları</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #F7F9FC;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin: 0;
+            background: linear-gradient(135deg, #FF8A00, #00C2FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            color: #4A5568;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 10px 18px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+
+        .back-btn:hover {
+            box-shadow: 0 8px 16px rgba(0,0,0,0.06), 0 2px 4px rgba(0,0,0,0.04);
+            transform: translateY(-2px);
+            color: #00C2FF;
+            border-color: rgba(0, 194, 255, 0.2);
+        }
+
+        .game-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .stats {
+            margin-bottom: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #718096;
+            display: flex;
+            gap: 24px;
+            background: #ffffff;
+            padding: 12px 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.02);
+        }
+        
+        .stats span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stats b {
+            color: #2D3748;
+            font-size: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card.matched .card-inner {
+            transform: rotateY(180deg) scale(0.92);
+            opacity: 0.8;
+        }
+
+        .card-front, .card-back {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            font-size: 44px;
+            user-select: none;
+        }
+
+        .card-front {
+            background: #ffffff;
+            transform: rotateY(180deg);
+            border: 2px solid rgba(0, 194, 255, 0.1);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #00C2FF, #FF8A00);
+            color: transparent;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .card:hover:not(.flipped) .card-back {
+            transform: scale(1.03);
+            box-shadow: 0 12px 32px rgba(0, 194, 255, 0.2);
+        }
+
+        .card-back::after {
+            content: '?';
+            color: white;
+            font-size: 40px;
+            font-weight: 800;
+            opacity: 0.9;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(247, 249, 252, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            z-index: 100;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            padding: 48px;
+            border-radius: 32px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.08), 0 12px 24px rgba(0,0,0,0.04);
+            transform: translateY(30px) scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 90%;
+            width: 400px;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .modal.active .modal-content {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal h2 {
+            margin: 0 0 12px;
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #FF8A00, #00C2FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .modal p {
+            color: #718096;
+            font-size: 18px;
+            margin-bottom: 32px;
+            line-height: 1.5;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(135deg, #FF8A00, #00C2FF);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 8px 24px rgba(0, 194, 255, 0.25);
+            width: 100%;
+        }
+
+        .play-again-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 32px rgba(0, 194, 255, 0.35);
+            filter: brightness(1.05);
+        }
+
+        .play-again-btn:active {
+            transform: translateY(1px);
+        }
+
+        @media (max-width: 500px) {
+            .grid {
+                gap: 12px;
+            }
+            .card-front, .card-back {
+                font-size: 32px;
+                border-radius: 16px;
+            }
+            header {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .modal-content {
+                padding: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Hafıza Kartları</h1>
+        <a href="../index.html" class="back-btn">← Geri Dön</a>
+    </header>
+
+    <div class="game-container">
+        <div class="stats">
+            <span>Hamle: <b id="moves">0</b></span>
+            <span>Eşleşme: <b id="matches">0</b><b>/8</b></span>
+        </div>
+        <div class="grid" id="grid"></div>
+    </div>
+
+    <div class="modal" id="win-modal">
+        <div class="modal-content">
+            <h2>Tebrikler! 🎉</h2>
+            <p><b id="final-moves" style="color: #2D3748;"></b> hamlede tüm kartları eşleştirdiniz.</p>
+            <button class="play-again-btn" id="play-again">Tekrar Oyna</button>
+        </div>
+    </div>
+
+    <script>
+        const emojis = ['🍎', '🍌', '🍒', '🍇', '🍉', '🍓', '🥝', '🥑'];
+        let cards = [...emojis, ...emojis];
+        let hasFlippedCard = false;
+        let lockBoard = false;
+        let firstCard, secondCard;
+        let moves = 0;
+        let matches = 0;
+
+        const grid = document.getElementById('grid');
+        const movesEl = document.getElementById('moves');
+        const matchesEl = document.getElementById('matches');
+        const modal = document.getElementById('win-modal');
+        const finalMovesEl = document.getElementById('final-moves');
+        const playAgainBtn = document.getElementById('play-again');
+
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function createBoard() {
+            grid.innerHTML = '';
+            cards = shuffle(cards);
+            cards.forEach(emoji => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.emoji = emoji;
+
+                const cardInner = document.createElement('div');
+                cardInner.classList.add('card-inner');
+
+                const cardFront = document.createElement('div');
+                cardFront.classList.add('card-front');
+                cardFront.textContent = emoji;
+
+                const cardBack = document.createElement('div');
+                cardBack.classList.add('card-back');
+
+                cardInner.appendChild(cardFront);
+                cardInner.appendChild(cardBack);
+                card.appendChild(cardInner);
+
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard() {
+            if (lockBoard) return;
+            if (this === firstCard) return;
+
+            this.classList.add('flipped');
+
+            if (!hasFlippedCard) {
+                hasFlippedCard = true;
+                firstCard = this;
+                return;
+            }
+
+            secondCard = this;
+            moves++;
+            movesEl.textContent = moves;
+            checkForMatch();
+        }
+
+        function checkForMatch() {
+            const isMatch = firstCard.dataset.emoji === secondCard.dataset.emoji;
+
+            if (isMatch) {
+                disableCards();
+                matches++;
+                matchesEl.textContent = matches;
+                if (matches === emojis.length) {
+                    setTimeout(showWinModal, 600);
+                }
+            } else {
+                unflipCards();
+            }
+        }
+
+        function disableCards() {
+            firstCard.removeEventListener('click', flipCard);
+            secondCard.removeEventListener('click', flipCard);
+            
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+
+            resetBoard();
+        }
+
+        function unflipCards() {
+            lockBoard = true;
+
+            setTimeout(() => {
+                firstCard.classList.remove('flipped');
+                secondCard.classList.remove('flipped');
+                resetBoard();
+            }, 1000);
+        }
+
+        function resetBoard() {
+            [hasFlippedCard, lockBoard] = [false, false];
+            [firstCard, secondCard] = [null, null];
+        }
+
+        function showWinModal() {
+            finalMovesEl.textContent = moves;
+            modal.classList.add('active');
+        }
+
+        function resetGame() {
+            moves = 0;
+            matches = 0;
+            movesEl.textContent = moves;
+            matchesEl.textContent = matches;
+            modal.classList.remove('active');
+            setTimeout(createBoard, 300); // Wait for modal animation
+        }
+
+        playAgainBtn.addEventListener('click', resetGame);
+
+        // Initialize game
+        createBoard();
+    </script>
+</body>
+</html>

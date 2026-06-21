@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şifre Oluşturucu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00C2FF;
+            --secondary: #FF8A00;
+            --bg: #ffffff;
+            --text-main: #1a1a1a;
+            --text-muted: #666666;
+            --surface: #f5f5f7;
+            --border: #e1e1e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--surface);
+            padding: 2.5rem;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            color: var(--text-muted);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .back-btn:hover {
+            color: var(--text-main);
+        }
+
+        .back-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .display-container {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .password-display {
+            width: 100%;
+            padding: 1.25rem;
+            padding-right: 3.5rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--text-main);
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            outline: none;
+            transition: border-color 0.2s;
+            letter-spacing: 2px;
+        }
+
+        .password-display:focus {
+            border-color: var(--primary);
+        }
+
+        .copy-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn:hover {
+            background: rgba(0, 194, 255, 0.1);
+        }
+
+        .copy-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .length-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .length-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .length-header label {
+            font-weight: 500;
+            color: var(--text-main);
+        }
+
+        #length-val {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--border);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option label {
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Custom Checkbox */
+        .checkbox-container {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .checkbox-container input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--border);
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0, 194, 255, 0.3);
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 194, 255, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-main);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 500;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .toast svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="../index.html" class="back-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            Geri Dön
+        </a>
+
+        <h1>Şifre Oluşturucu</h1>
+
+        <div class="display-container">
+            <input type="text" class="password-display" id="password" readonly>
+            <button class="copy-btn" id="copy-btn" aria-label="Kopyala" title="Kopyala">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            </button>
+        </div>
+
+        <div class="options-container">
+            <div class="length-container">
+                <div class="length-header">
+                    <label for="length">Şifre Uzunluğu</label>
+                    <span id="length-val">16</span>
+                </div>
+                <input type="range" id="length" min="8" max="32" value="16">
+            </div>
+
+            <div class="option">
+                <label for="uppercase">Büyük Harf (A-Z)</label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="uppercase" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="option">
+                <label for="numbers">Rakam (0-9)</label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="numbers" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="option">
+                <label for="symbols">Sembol (!@#$)</label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="symbols" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </div>
+
+        <button class="generate-btn" id="generate-btn">Şifre Oluştur</button>
+    </div>
+
+    <div class="toast" id="toast">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+        Kopyalandı!
+    </div>
+
+    <script>
+        const passwordDisplay = document.getElementById('password');
+        const lengthSlider = document.getElementById('length');
+        const lengthVal = document.getElementById('length-val');
+        const uppercaseCb = document.getElementById('uppercase');
+        const numbersCb = document.getElementById('numbers');
+        const symbolsCb = document.getElementById('symbols');
+        const generateBtn = document.getElementById('generate-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const toast = document.getElementById('toast');
+
+        const lowercaseChars = "abcdefghijklmnopqrstuvwxyz";
+        const uppercaseChars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const numberChars = "0123456789";
+        const symbolChars = "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+
+        function generatePassword() {
+            let chars = lowercaseChars;
+            if (uppercaseCb.checked) chars += uppercaseChars;
+            if (numbersCb.checked) chars += numberChars;
+            if (symbolsCb.checked) chars += symbolChars;
+
+            let password = "";
+            const length = parseInt(lengthSlider.value, 10);
+
+            // Ensure at least one of each selected type if possible
+            const requiredChars = [];
+            if (uppercaseCb.checked) requiredChars.push(uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)]);
+            if (numbersCb.checked) requiredChars.push(numberChars[Math.floor(Math.random() * numberChars.length)]);
+            if (symbolsCb.checked) requiredChars.push(symbolChars[Math.floor(Math.random() * symbolChars.length)]);
+            requiredChars.push(lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)]);
+
+            // Determine if there are not enough characters to fill requirement
+            if (chars.length === 0) {
+                passwordDisplay.value = "";
+                return;
+            }
+
+            for (let i = 0; i < length - requiredChars.length; i++) {
+                const randomIndex = Math.floor(Math.random() * chars.length);
+                password += chars[randomIndex];
+            }
+
+            // Combine and shuffle
+            password = (password + requiredChars.join('')).split('').sort(() => 0.5 - Math.random()).join('');
+            
+            passwordDisplay.value = password;
+        }
+
+        function copyToClipboard() {
+            if (!passwordDisplay.value) return;
+            
+            navigator.clipboard.writeText(passwordDisplay.value).then(() => {
+                showToast();
+            });
+        }
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Event Listeners
+        lengthSlider.addEventListener('input', (e) => {
+            lengthVal.textContent = e.target.value;
+            generatePassword();
+        });
+
+        generateBtn.addEventListener('click', generatePassword);
+        copyBtn.addEventListener('click', copyToClipboard);
+
+        const options = [uppercaseCb, numbersCb, symbolsCb];
+        options.forEach(option => {
+            option.addEventListener('change', generatePassword);
+        });
+
+        // Initial generation
+        generatePassword();
+    </script>
+</body>
+</html>
