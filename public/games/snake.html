@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Modern Yılan</title>
     <style>
         :root {
@@ -31,6 +31,18 @@
             box-shadow: 0 0 20px rgba(0,0,0,0.5), 0 0 10px var(--accent-color);
         }
         .controls { margin-top: 20px; color: #94a3b8; font-size: 0.9rem; }
+        .d-pad { display: none; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; width: 200px; }
+        .d-pad button { padding: 15px; font-size: 20px; background: var(--board-bg); color: var(--accent-color); border: 2px solid var(--accent-color); border-radius: 10px; cursor: pointer; user-select: none; }
+        .d-pad button:active { background: var(--accent-color); color: var(--bg-color); }
+        .btn-up { grid-column: 2; }
+        .btn-left { grid-column: 1; }
+        .btn-down { grid-column: 2; }
+        .btn-right { grid-column: 3; }
+        @media (max-width: 600px) {
+            .d-pad { display: grid; }
+            .controls { display: none; }
+            canvas { max-width: 100%; height: auto; }
+        }
     </style>
 </head>
 <body>
@@ -41,6 +53,14 @@
     </div>
     <canvas id="gameCanvas" width="400" height="400"></canvas>
     <div class="controls">Hareket etmek için ok tuşlarını kullanın</div>
+    <div class="d-pad">
+        <div></div>
+        <button class="btn-up" onclick="triggerDirection(38)">▲</button>
+        <div></div>
+        <button class="btn-left" onclick="triggerDirection(37)">◀</button>
+        <button class="btn-down" onclick="triggerDirection(40)">▼</button>
+        <button class="btn-right" onclick="triggerDirection(39)">▶</button>
+    </div>
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
@@ -57,11 +77,14 @@
         let changingDirection = false;
         document.addEventListener('keydown', direction);
         function direction(event) {
+            triggerDirection(event.keyCode);
+        }
+        function triggerDirection(keyCode) {
             if(changingDirection) return;
-            if(event.keyCode == 37 && d != 'RIGHT') { d = 'LEFT'; changingDirection = true; }
-            else if(event.keyCode == 38 && d != 'DOWN') { d = 'UP'; changingDirection = true; }
-            else if(event.keyCode == 39 && d != 'LEFT') { d = 'RIGHT'; changingDirection = true; }
-            else if(event.keyCode == 40 && d != 'UP') { d = 'DOWN'; changingDirection = true; }
+            if(keyCode == 37 && d != 'RIGHT') { d = 'LEFT'; changingDirection = true; }
+            else if(keyCode == 38 && d != 'DOWN') { d = 'UP'; changingDirection = true; }
+            else if(keyCode == 39 && d != 'LEFT') { d = 'RIGHT'; changingDirection = true; }
+            else if(keyCode == 40 && d != 'UP') { d = 'DOWN'; changingDirection = true; }
         }
         function collision(head, array) {
             for(let i = 0; i < array.length; i++) {

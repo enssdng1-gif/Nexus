@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Modern Memory Game</title>
 <style>
     body {
@@ -19,12 +19,16 @@
     .grid {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
-        gap: 15px;
+        gap: 10px;
         perspective: 1000px;
+        width: 100%;
+        max-width: 400px;
+        padding: 0 15px;
+        box-sizing: border-box;
     }
     .card {
-        width: 80px;
-        height: 120px;
+        width: 100%;
+        aspect-ratio: 2 / 3;
         background-color: transparent;
         cursor: pointer;
         position: relative;
@@ -43,7 +47,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        font-size: 3rem;
+        font-size: clamp(2rem, 8vw, 3rem);
         box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
     .card-front {
@@ -85,7 +89,15 @@
             
             card.appendChild(front);
             card.appendChild(back);
-            card.addEventListener('click', flipCard);
+            
+            card.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                flipCard.call(card);
+            }, {passive: false});
+            card.addEventListener('click', (e) => {
+                if (e.pointerType !== 'touch') flipCard.call(card);
+            });
+            
             grid.appendChild(card);
         });
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dama Online</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <style>
@@ -89,6 +89,8 @@
             border: 8px solid #451a03;
             border-radius: 4px;
             box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            max-width: 95vw;
+            height: auto;
         }
 
         .board {
@@ -104,6 +106,7 @@
             align-items: center;
             justify-content: center;
             position: relative;
+            touch-action: manipulation;
         }
         .square.light { background-color: var(--board-light); }
         .square.dark { background-color: var(--board-dark); }

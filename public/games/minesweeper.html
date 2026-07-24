@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Modern Mayın Tarlası</title>
 <style>
   :root { --bg: #2c3e50; --board: #34495e; --hidden: #7f8c8d; --revealed: #bdc3c7; --text: #ecf0f1; }
   body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
   h1 { font-size: 2.5rem; margin-bottom: 10px; color: #e74c3c; text-shadow: 0 2px 5px rgba(0,0,0,0.3); }
-  .header { display: flex; justify-content: space-between; width: 370px; margin-bottom: 20px; font-size: 1.2rem; background: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 8px; box-sizing: border-box; }
-  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; background: #2c3e50; padding: 5px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #95a5a6; }
-  .cell { width: 35px; height: 35px; background: var(--hidden); border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem; cursor: pointer; transition: background 0.1s; box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2), inset 2px 2px 5px rgba(255,255,255,0.2); user-select: none; }
+  .header { display: flex; justify-content: space-between; width: 95vw; max-width: 370px; margin-bottom: 20px; font-size: 1.2rem; background: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 8px; box-sizing: border-box; }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; background: #2c3e50; padding: 5px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #95a5a6; max-width: 95vw; }
+  .cell { width: 8vw; height: 8vw; max-width: 35px; max-height: 35px; background: var(--hidden); border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: clamp(1rem, 4vw, 1.2rem); cursor: pointer; transition: background 0.1s; box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2), inset 2px 2px 5px rgba(255,255,255,0.2); user-select: none; }
   .cell:hover { background: #95a5a6; }
   .cell.revealed { background: var(--revealed); color: #2c3e50; box-shadow: none; cursor: default; }
   .cell.mine { background: #e74c3c; color: white; }
@@ -51,7 +51,22 @@
         for(let c=0; c<COLS; c++) {
           let cell = document.createElement('div');
           cell.className = 'cell';
-          cell.addEventListener('click', () => reveal(r, c));
+          
+          let pressTimer;
+          let longPressed = false;
+          cell.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            longPressed = false;
+            pressTimer = setTimeout(() => { longPressed = true; flag(r, c); }, 500);
+          }, {passive: false});
+          
+          cell.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            clearTimeout(pressTimer);
+            if (!longPressed) reveal(r, c);
+          }, {passive: false});
+
+          cell.addEventListener('click', (e) => { if (e.pointerType !== 'touch') reveal(r, c); });
           cell.addEventListener('contextmenu', (e) => { e.preventDefault(); flag(r, c); });
           boardEl.appendChild(cell);
           row.push({el: cell, mine: false, revealed: false, flagged: false, count: 0});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Modern 2048</title>
 <style>
     :root {
@@ -20,6 +20,7 @@
         align-items: center;
         margin: 0;
         padding: 20px;
+        touch-action: none;
     }
     .header {
         display: flex;
@@ -174,6 +175,36 @@
     
     createBoard();
     document.addEventListener('keydown', control);
+    
+    let touchStartX = 0;
+    let touchStartY = 0;
+    
+    document.addEventListener('touchstart', e => {
+        touchStartX = e.changedTouches[0].screenX;
+        touchStartY = e.changedTouches[0].screenY;
+    }, {passive: false});
+    
+    document.addEventListener('touchend', e => {
+        let touchEndX = e.changedTouches[0].screenX;
+        let touchEndY = e.changedTouches[0].screenY;
+        handleSwipe(touchStartX, touchStartY, touchEndX, touchEndY);
+    });
+    
+    function handleSwipe(startX, startY, endX, endY) {
+        let dx = endX - startX;
+        let dy = endY - startY;
+        if (Math.abs(dx) > Math.abs(dy)) {
+            if (Math.abs(dx) > 30) {
+                if (dx > 0) move('right');
+                else move('left');
+            }
+        } else {
+            if (Math.abs(dy) > 30) {
+                if (dy > 0) move('down');
+                else move('up');
+            }
+        }
+    }
 </script>
 </body>
 </html>

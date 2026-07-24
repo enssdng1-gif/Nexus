@@ -48,6 +48,13 @@
       if(user.y < 0) user.y = 0;
       if(user.y + user.height > canvas.height) user.y = canvas.height - user.height;
     });
+    canvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      let rect = canvas.getBoundingClientRect(); 
+      user.y = e.touches[0].clientY - rect.top - user.height/2; 
+      if(user.y < 0) user.y = 0;
+      if(user.y + user.height > canvas.height) user.y = canvas.height - user.height;
+    }, {passive: false});
     
     function collision(b, p) {
       b.top = b.y - b.radius; b.bottom = b.y + b.radius; b.left = b.x - b.radius; b.right = b.x + b.radius;

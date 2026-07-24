@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Uzay İstilacıları</title>
 <style>
     body {
@@ -22,6 +22,13 @@
         border: 2px solid #0ff;
         box-shadow: 0 0 20px #0ff;
         margin-top: 10px;
+        max-width: 100%;
+        height: auto;
+    }
+    .mobile-controls { display: none; margin-top: 20px; gap: 20px; }
+    .mobile-controls button { padding: 15px 30px; font-size: 20px; background: #000; color: #0ff; border: 2px solid #0ff; border-radius: 5px; user-select: none; }
+    @media (max-width: 600px) {
+        .mobile-controls { display: flex; }
     }
 </style>
 </head>
@@ -29,6 +36,11 @@
     <h1>Uzay İstilacıları</h1>
     <p>Puan: <span id="score">0</span></p>
     <canvas id="game" width="600" height="400"></canvas>
+    <div class="mobile-controls">
+        <button id="btnLeft">◀</button>
+        <button id="btnFire">Ateş</button>
+        <button id="btnRight">▶</button>
+    </div>
     <script>
         const canvas = document.getElementById('game');
         const ctx = canvas.getContext('2d');
@@ -57,6 +69,28 @@
         document.addEventListener('keyup', e => {
             if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') player.dx = 0;
         });
+
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+        const btnFire = document.getElementById('btnFire');
+        
+        const startLeft = (e) => { e.preventDefault(); player.dx = -player.speed; };
+        const startRight = (e) => { e.preventDefault(); player.dx = player.speed; };
+        const stopMove = (e) => { e.preventDefault(); player.dx = 0; };
+        const fire = (e) => { e.preventDefault(); bullets.push({ x: player.x + player.w/2 - 2, y: player.y, w: 4, h: 10 }); };
+
+        btnLeft.addEventListener('touchstart', startLeft, {passive: false});
+        btnLeft.addEventListener('mousedown', startLeft);
+        btnLeft.addEventListener('touchend', stopMove);
+        btnLeft.addEventListener('mouseup', stopMove);
+        
+        btnRight.addEventListener('touchstart', startRight, {passive: false});
+        btnRight.addEventListener('mousedown', startRight);
+        btnRight.addEventListener('touchend', stopMove);
+        btnRight.addEventListener('mouseup', stopMove);
+        
+        btnFire.addEventListener('touchstart', fire, {passive: false});
+        btnFire.addEventListener('mousedown', fire);
 
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);

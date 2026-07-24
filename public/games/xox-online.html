@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>XOX Online - Çok Oyunculu XOX</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
     <style>
@@ -86,7 +86,9 @@
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 0.5rem;
-            margin: 2rem 0;
+            margin: 2rem auto;
+            max-width: 95vw;
+            height: auto;
         }
         .cell {
             aspect-ratio: 1;
@@ -100,6 +102,7 @@
             font-weight: 800;
             cursor: pointer;
             transition: background 0.2s, transform 0.1s;
+            touch-action: manipulation;
         }
         .cell:hover { background: rgba(255, 255, 255, 0.05); }
         .cell.x { color: var(--x-color); text-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Modern Flappy</title>
 <style>
   :root { --sky: #87CEEB; --ground: #ded895; }
@@ -20,12 +20,12 @@
 </style>
 </head>
 <body>
-  <div class="game-container" id="game" onmousedown="jump()">
+  <div class="game-container" id="game" onmousedown="jump()" ontouchstart="event.preventDefault(); jump();">
     <div class="score" id="score">0</div>
     <div id="bird" style="top: 250px; left: 50px;"></div>
     <div class="msg" id="msg">
       <h2>Oyun Bitti</h2>
-      <button onmousedown="resetGame(event)">Tekrar Oyna</button>
+      <button onmousedown="resetGame(event)" ontouchstart="event.preventDefault(); resetGame(event);">Tekrar Oyna</button>
     </div>
   </div>
   <script>

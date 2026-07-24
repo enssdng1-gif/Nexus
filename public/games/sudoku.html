@@ -2,14 +2,19 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Modern Sudoku</title>
 <style>
   :root { --bg: #0f172a; --board: #1e293b; --text: #f8fafc; --cell: #334155; --border: #475569; --highlight: #3b82f6; }
   body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
   h1 { font-size: 3rem; margin-bottom: 20px; text-shadow: 0 4px 15px rgba(59,130,246,0.5); color: var(--highlight); }
-  .board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; background: var(--border); padding: 2px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; background: var(--border); padding: 2px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-width: 95vw; }
   .cell { width: 50px; height: 50px; background: var(--board); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; cursor: pointer; transition: background 0.2s; user-select: none; }
+  @media (max-width: 600px) {
+    .cell { width: 10vw; height: 10vw; font-size: 1.2rem; }
+    .main-container { flex-direction: column !important; align-items: center; gap: 20px !important; }
+    h1 { font-size: 2.2rem; margin-bottom: 10px; }
+  }
   .cell:hover { background: var(--cell); }
   .cell.fixed { font-weight: bold; color: #94a3b8; cursor: default; }
   .cell.selected { background: var(--highlight); color: white; }
@@ -26,7 +31,7 @@
 </head>
 <body>
   <h1>Sudoku</h1>
-  <div style="display:flex; gap: 40px; align-items: flex-start;">
+  <div class="main-container" style="display:flex; gap: 40px; align-items: flex-start;">
     <div class="board" id="board"></div>
     <div>
       <div class="numpad" id="numpad"></div>
