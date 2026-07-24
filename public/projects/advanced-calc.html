@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Calculator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0f172a;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .calculator {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    width: 100%;
+    max-width: 400px;
+  }
+  .display {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: right;
+    box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
+  }
+  .previous-operand {
+    color: #94a3b8;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 14px;
+    min-height: 20px;
+    margin-bottom: 5px;
+    word-wrap: break-word;
+  }
+  .current-operand {
+    color: #f8fafc;
+    font-family: 'Roboto Mono', monospace;
+    font-size: 32px;
+    word-wrap: break-word;
+  }
+  .buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  button {
+    border: none;
+    border-radius: 10px;
+    padding: 15px 0;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    background: #334155;
+    color: #f8fafc;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button:hover { background: #475569; }
+  button:active { transform: scale(0.95); }
+  .operator { background: #2563eb; color: white; }
+  .operator:hover { background: #1d4ed8; }
+  .function { background: #475569; color: #cbd5e1; }
+  .span-2 { grid-column: span 2; }
+  .equals { background: #10b981; color: white; }
+  .equals:hover { background: #059669; }
+  .clear { background: #ef4444; color: white; }
+  .clear:hover { background: #dc2626; }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display">
+    <div class="previous-operand" id="previousOperand"></div>
+    <div class="current-operand" id="currentOperand">0</div>
+  </div>
+  <div class="buttons">
+    <button class="function" onclick="appendFunction('sin(')">sin</button>
+    <button class="function" onclick="appendFunction('cos(')">cos</button>
+    <button class="function" onclick="appendFunction('tan(')">tan</button>
+    <button class="clear" onclick="clearDisplay()">AC</button>
+    
+    <button class="function" onclick="appendFunction('sqrt(')">√</button>
+    <button class="function" onclick="appendFunction('**')">x^y</button>
+    <button class="function" onclick="appendFunction('Math.PI')">π</button>
+    <button class="function" onclick="deleteNumber()">DEL</button>
+    
+    <button onclick="appendNumber('7')">7</button>
+    <button onclick="appendNumber('8')">8</button>
+    <button onclick="appendNumber('9')">9</button>
+    <button class="operator" onclick="appendOperator('/')">÷</button>
+    
+    <button onclick="appendNumber('4')">4</button>
+    <button onclick="appendNumber('5')">5</button>
+    <button onclick="appendNumber('6')">6</button>
+    <button class="operator" onclick="appendOperator('*')">×</button>
+    
+    <button onclick="appendNumber('1')">1</button>
+    <button onclick="appendNumber('2')">2</button>
+    <button onclick="appendNumber('3')">3</button>
+    <button class="operator" onclick="appendOperator('-')">-</button>
+    
+    <button onclick="appendNumber('0')">0</button>
+    <button onclick="appendNumber('.')">.</button>
+    <button class="equals" onclick="compute()">=</button>
+    <button class="operator" onclick="appendOperator('+')">+</button>
+  </div>
+</div>
+
+<script>
+  let currentExpression = '0';
+  let isResultDisplayed = false;
+  const currentOpElement = document.getElementById('currentOperand');
+  const previousOpElement = document.getElementById('previousOperand');
+
+  function updateDisplay() {
+    currentOpElement.innerText = currentExpression;
+  }
+
+  function appendNumber(number) {
+    if (isResultDisplayed) {
+      currentExpression = number;
+      isResultDisplayed = false;
+    } else {
+      if (currentExpression === '0' && number !== '.') {
+        currentExpression = number;
+      } else {
+        currentExpression += number;
+      }
+    }
+    updateDisplay();
+  }
+
+  function appendOperator(operator) {
+    isResultDisplayed = false;
+    currentExpression += operator;
+    updateDisplay();
+  }
+
+  function appendFunction(fn) {
+    isResultDisplayed = false;
+    if (currentExpression === '0') {
+      currentExpression = fn;
+    } else {
+      currentExpression += fn;
+    }
+    updateDisplay();
+  }
+
+  function clearDisplay() {
+    currentExpression = '0';
+    previousOpElement.innerText = '';
+    isResultDisplayed = false;
+    updateDisplay();
+  }
+
+  function deleteNumber() {
+    if (isResultDisplayed) return;
+    if (currentExpression.length > 1) {
+      currentExpression = currentExpression.slice(0, -1);
+    } else {
+      currentExpression = '0';
+    }
+    updateDisplay();
+  }
+
+  function compute() {
+    try {
+      let exprToEvaluate = currentExpression
+        .replace(/sin\(/g, 'Math.sin(')
+        .replace(/cos\(/g, 'Math.cos(')
+        .replace(/tan\(/g, 'Math.tan(')
+        .replace(/sqrt\(/g, 'Math.sqrt(');
+        
+      previousOpElement.innerText = currentExpression + ' =';
+      // evaluate
+      let result = eval(exprToEvaluate);
+      
+      // format result
+      if(!Number.isInteger(result)) {
+        result = parseFloat(result.toFixed(10)); // simple precision handling
+      }
+      
+      currentExpression = String(result);
+      isResultDisplayed = true;
+      updateDisplay();
+    } catch (error) {
+      currentExpression = 'Error';
+      updateDisplay();
+      isResultDisplayed = true;
+    }
+  }
+</script>
+</body>
+</html>

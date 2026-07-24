@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sayı Tahmini Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --accent: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --text-light: #fafafa;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #130f25 0%, #000000 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            padding: 1.5rem;
+        }
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            font-weight: 800;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .input-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: #a1a1aa; font-weight: 600; }
+        input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--glass-border);
+            background: rgba(0,0,0,0.3);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+        }
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.75rem;
+            background: var(--accent);
+            color: white;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .btn:active { transform: translateY(0); }
+        .btn-alt { background: transparent; border: 1px solid var(--glass-border); }
+        .btn-alt:hover { background: rgba(255,255,255,0.1); }
+        
+        #game { display: none; }
+        .chat-box {
+            height: 250px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 0.75rem;
+            border: 1px solid var(--glass-border);
+            padding: 1rem;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .msg {
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            background: rgba(255,255,255,0.05);
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .msg.system { color: #facc15; font-weight: 600; background: rgba(250, 204, 21, 0.1); }
+        .msg.success { color: #4ade80; font-weight: 600; background: rgba(74, 222, 128, 0.1); }
+        .msg.mine { border-left: 3px solid var(--accent); }
+        .msg.theirs { border-left: 3px solid #ec4899; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .guess-controls { display: flex; gap: 1rem; }
+        .guess-controls input { margin-bottom: 0; }
+        .guess-controls .btn { width: auto; padding: 1rem 2rem; margin: 0; }
+        
+        .room-badge {
+            text-align: center;
+            display: inline-block;
+            padding: 0.25rem 1rem;
+            background: rgba(255,255,255,0.1);
+            border-radius: 99px;
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            color: #d4d4d8;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Lobby -->
+        <div id="lobby" class="card">
+            <h1>Sayı Tahmini</h1>
+            <div class="input-group">
+                <label>Kullanıcı Adı</label>
+                <input type="text" id="nickname" placeholder="Adınızı girin">
+            </div>
+            <div class="input-group">
+                <label>Oda Kodu</label>
+                <input type="text" id="roomId" placeholder="Katılmak için oda kodunu girin">
+            </div>
+            <button class="btn" onclick="joinRoom()">Oyuna Katıl</button>
+            <button class="btn btn-alt" onclick="createRoom()">Yeni Oyun Kur</button>
+        </div>
+
+        <!-- Game -->
+        <div id="game" class="card">
+            <h1>Sayı Tahmini</h1>
+            <div style="text-align: center;">
+                <div class="room-badge" id="roomDisplay"></div>
+            </div>
+            <div class="chat-box" id="chatBox">
+                <div class="msg system">Oyun başladı! 1 ile 100 arasında bir sayı tahmin edin.</div>
+            </div>
+            <div class="guess-controls">
+                <input type="number" id="guessInput" placeholder="Sayı girin..." min="1" max="100">
+                <button class="btn" onclick="submitGuess()">Tahmin Et</button>
+            </div>
+            <button class="btn btn-alt" style="margin-top: 1rem;" onclick="restartGame()">Tekrar Oyna</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(window.location.origin);
+        let roomId = '';
+        let myName = '';
+        let targetNumber = 50; // Will be synced
+        let isHost = false;
+        let gameActive = true;
+
+        function createRoom() {
+            roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+            document.getElementById('roomId').value = roomId;
+            isHost = true;
+            joinRoom();
+        }
+
+        function joinRoom() {
+            roomId = document.getElementById('roomId').value.trim().toUpperCase();
+            myName = document.getElementById('nickname').value.trim() || 'Player_' + Math.floor(Math.random()*1000);
+            
+            if (!roomId) return alert("Oda Kodunu Girin");
+
+            socket.emit('joinRoom', roomId);
+            
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('roomDisplay').innerText = `Oda: ${roomId}`;
+            
+            if (isHost) {
+                targetNumber = Math.floor(Math.random() * 100) + 1;
+                setTimeout(() => {
+                    socket.emit('gameAction', { room: roomId, action: 'syncTarget', data: { targetNumber } });
+                }, 1000);
+            }
+        }
+
+        function addMessage(text, typeClass) {
+            const chatBox = document.getElementById('chatBox');
+            const msg = document.createElement('div');
+            msg.className = `msg ${typeClass}`;
+            msg.innerText = text;
+            chatBox.appendChild(msg);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        function submitGuess() {
+            if (!gameActive) return;
+            const guess = parseInt(document.getElementById('guessInput').value);
+            if (isNaN(guess)) return;
+
+            document.getElementById('guessInput').value = '';
+            
+            let result = '';
+            if (guess > targetNumber) result = 'Çok yüksek!';
+            else if (guess < targetNumber) result = 'Çok düşük!';
+            else result = 'Doğru!';
+
+            const msgText = `${myName} ${guess} tahmin etti - ${result}`;
+            addMessage(msgText, guess === targetNumber ? 'success' : 'mine');
+
+            socket.emit('gameAction', { 
+                room: roomId, 
+                action: 'guess', 
+                data: { playerName: myName, guess: guess, result: result, isWin: guess === targetNumber }
+            });
+
+            if (guess === targetNumber) {
+                gameActive = false;
+                addMessage(`Kazandın!`, 'success');
+            }
+        }
+
+        function restartGame() {
+            if (isHost) {
+                targetNumber = Math.floor(Math.random() * 100) + 1;
+                socket.emit('gameAction', { room: roomId, action: 'syncTarget', data: { targetNumber } });
+                socket.emit('gameAction', { room: roomId, action: 'restart', data: {} });
+                addMessage("Yeni bir tur başlattın.", 'system');
+                gameActive = true;
+            } else {
+                addMessage("Sadece kurucu yeni bir tur başlatabilir.", 'system');
+            }
+        }
+
+        socket.on('gameAction', ({ action, data }) => {
+            if (action === 'syncTarget' && !isHost) {
+                targetNumber = data.targetNumber;
+            } else if (action === 'guess') {
+                if (data.playerName !== myName) {
+                    addMessage(`${data.playerName} ${data.guess} tahmin etti - ${data.result}`, data.isWin ? 'success' : 'theirs');
+                    if (data.isWin) {
+                        gameActive = false;
+                        addMessage(`${data.playerName} kazandı!`, 'system');
+                    }
+                }
+            } else if (action === 'restart') {
+                gameActive = true;
+                addMessage("Yeni bir tur başladı!", 'system');
+            }
+        });
+
+        document.getElementById('guessInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') submitGuess();
+        });
+    </script>
+</body>
+</html>

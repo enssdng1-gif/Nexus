@@ -4,7 +4,11 @@ const { Server } = require('socket.io');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
+
+const GROQ_API_KEY = process.env.GROQ_API_KEY;
+
 
 const app = express();
 const server = http.createServer(app);
@@ -47,37 +51,107 @@ io.on('connection', (socket) => {
     });
 });
 
-// Email transporter setup
-const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
+const https = require('https');
 
-// Contact endpoint
-app.post('/api/contact', async (req, res) => {
-    const { name, email, message } = req.body;
+// Chat endpoint for Novia AI
+app.post('/api/chat', async (req, res) => {
+    const { history } = req.body;
 
-    if (!name || !email || !message) {
-        return res.status(400).json({ success: false, message: 'Lütfen tüm alanları doldurun.' });
+    if (!history || !Array.isArray(history) || history.length === 0) {
+        return res.status(400).json({ success: false, message: 'Geçersiz istek.' });
     }
 
     try {
-        const mailOptions = {
-            from: email,
-            to: process.env.EMAIL_USER,
-            subject: `Nexus İletişim Formu - ${name}`,
-            text: `Ad Soyad: ${name}\nE-posta: ${email}\nMesaj:\n${message}`,
-            replyTo: email
+        const messages = [
+            {
+                role: 'system',
+                content: 'Sen Novia adında bir yapay zeka asistanısın. Kullanıcının sorduğu soruya doğrudan ve net bir şekilde cevap ver. Kullanıcı sormadıkça site, oyunlar veya platform hakkında yorum yapma. Cevapların kullanıcının mesajıyla tam olarak örtüşsün. Türkçe konuş. Gerektiğinde önemli yerleri kalın yaz veya maddeli liste kullan, ama gereksiz yere uzatma.'
+            },
+            ...history
+        ];
+
+        const postData = JSON.stringify({
+            model: 'llama-3.1-8b-instant',
+            messages: messages,
+            temperature: 0.7,
+            max_tokens: 1024
+        });
+
+        const options = {
+            hostname: 'api.groq.com',
+            port: 443,
+            path: '/openai/v1/chat/completions',
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${GROQ_API_KEY}`,
+                'Content-Type': 'application/json',
+                'Content-Length': Buffer.byteLength(postData)
+            }
         };
 
-        await transporter.sendMail(mailOptions);
-        res.status(200).json({ success: true, message: 'Mesajınız başarıyla gönderildi.' });
+        const groqReq = https.request(options, (groqRes) => {
+            let body = '';
+            groqRes.on('data', (chunk) => { body += chunk; });
+            groqRes.on('end', () => {
+                try {
+                    const data = JSON.parse(body);
+                    if (data.choices && data.choices.length > 0) {
+                        res.status(200).json({ success: true, reply: data.choices[0].message.content });
+                    } else {
+                        console.error('Groq API Error:', data);
+                        res.status(500).json({ success: false, message: 'Yapay zeka yanıt veremedi.' });
+                    }
+                } catch (e) {
+                    console.error('Parse Error:', e);
+                    res.status(500).json({ success: false, message: 'Yanıt işlenemedi.' });
+                }
+            });
+        });
+
+        groqReq.on('error', (error) => {
+            console.error('Chat API Error:', error);
+            res.status(500).json({ success: false, message: 'Yapay zeka ile iletişim kurulamadı.' });
+        });
+
+        groqReq.write(postData);
+        groqReq.end();
+
     } catch (error) {
-        console.error('Email sending error:', error);
-        res.status(500).json({ success: false, message: 'Mesaj gönderilirken bir hata oluştu.' });
+        console.error('Server Error:', error);
+        res.status(500).json({ success: false, message: 'Sunucu hatası oluştu.' });
+    }
+});
+
+// Feedback endpoint
+app.post('/api/feedback', (req, res) => {
+    const { comment, advice } = req.body;
+    const timestamp = new Date().toISOString();
+
+    try {
+        if (comment && comment.trim() !== '') {
+            const yorumFile = path.join(__dirname, 'yorum.json');
+            let yorumlar = [];
+            if (fs.existsSync(yorumFile)) {
+                yorumlar = JSON.parse(fs.readFileSync(yorumFile, 'utf8'));
+            }
+            yorumlar.push({ tarih: timestamp, yorum: comment });
+            fs.writeFileSync(yorumFile, JSON.stringify(yorumlar, null, 2));
+        }
+
+        if (advice && advice.trim() !== '') {
+            const tavsiyeFile = path.join(__dirname, 'tavsiye.json');
+            let tavsiyeler = [];
+            if (fs.existsSync(tavsiyeFile)) {
+                tavsiyeler = JSON.parse(fs.readFileSync(tavsiyeFile, 'utf8'));
+            }
+            tavsiyeler.push({ tarih: timestamp, tavsiye: advice });
+            fs.writeFileSync(tavsiyeFile, JSON.stringify(tavsiyeler, null, 2));
+        }
+
+        res.status(200).json({ success: true, message: 'Geri bildiriminiz kaydedildi.' });
+    } catch (error) {
+        console.error('Feedback save error:', error);
+        res.status(500).json({ success: false, message: 'Kaydedilirken hata oluştu.' });
     }
 });
 

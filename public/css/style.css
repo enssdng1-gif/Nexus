@@ -63,8 +63,8 @@ a {
     justify-content: space-between;
     align-items: center;
     padding: 0 5%;
-    z-index: 1000;
-    background: transparent;
+    z-index: 10000; /* Increased z-index to prevent overlap with images */
+    background: rgba(255, 255, 255, 0.95); /* Make it more prominent */
     transition: background var(--transition-smooth), box-shadow var(--transition-smooth), backdrop-filter var(--transition-smooth);
 }
 
@@ -509,8 +509,10 @@ a {
 .games-grid {
     padding: 2rem 5% 6rem;
     background: var(--bg-light);
-    display: flex;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    justify-items: center;
 }
 
 .game-card-large {
@@ -520,8 +522,10 @@ a {
     box-shadow: var(--shadow-md);
     transition: all var(--transition-smooth);
     border: 1px solid var(--border-color);
-    max-width: 450px;
     width: 100%;
+    max-width: 450px;
+    display: flex;
+    flex-direction: column;
 }
 
 .game-card-large:hover {

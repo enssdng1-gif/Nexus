@@ -106,28 +106,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initial trigger
     triggerAnimations();
 
-    // --- Support Form Submission ---
-    const contactForm = document.getElementById('contact-form');
-    const successMessage = document.getElementById('success-message');
-    const btnFormReset = document.getElementById('btn-form-reset');
+    // --- Feedback Form Submission ---
+    const feedbackForm = document.getElementById('feedback-form');
+    const feedbackSuccess = document.getElementById('feedback-success');
+    const btnFeedbackReset = document.getElementById('btn-feedback-reset');
 
-    if (contactForm) {
-        contactForm.addEventListener('submit', async (e) => {
+    if (feedbackForm) {
+        feedbackForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             
-            const submitBtn = contactForm.querySelector('button[type="submit"]');
+            const submitBtn = feedbackForm.querySelector('button[type="submit"]');
             const originalText = submitBtn.textContent;
             submitBtn.disabled = true;
             submitBtn.textContent = 'Gönderiliyor...';
             
             const formData = {
-                name: document.getElementById('name').value,
-                email: document.getElementById('email').value,
-                message: document.getElementById('message').value
+                comment: document.getElementById('comment').value,
+                advice: document.getElementById('advice').value
             };
 
             try {
-                const response = await fetch('/api/contact', {
+                const response = await fetch('/api/feedback', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
@@ -139,9 +138,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (result.success) {
                     // Hide form and show success animation
-                    contactForm.style.display = 'none';
-                    successMessage.classList.add('active');
-                    contactForm.reset();
+                    feedbackForm.style.display = 'none';
+                    feedbackSuccess.classList.add('active');
+                    feedbackForm.reset();
                 } else {
                     alert(result.message || 'Bir hata oluştu.');
                 }
@@ -155,10 +154,91 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (btnFormReset) {
-        btnFormReset.addEventListener('click', () => {
-            successMessage.classList.remove('active');
-            contactForm.style.display = 'block';
+    if (btnFeedbackReset) {
+        btnFeedbackReset.addEventListener('click', () => {
+            feedbackSuccess.classList.remove('active');
+            feedbackForm.style.display = 'block';
+        });
+    }
+
+    // --- Novia AI Chat Logic ---
+    const noviaInput = document.getElementById('novia-input');
+    const noviaSend = document.getElementById('novia-send');
+    const noviaMessages = document.getElementById('novia-messages');
+    let chatHistory = [];
+
+    if (noviaInput && noviaSend && noviaMessages) {
+        const sendMessage = async () => {
+            const text = noviaInput.value.trim();
+            if (!text) return;
+
+            // Add user message to UI and history
+            appendMessage('user', text);
+            chatHistory.push({ role: 'user', content: text });
+            noviaInput.value = '';
+
+            // Add loading indicator
+            const loadingId = 'loading-' + Date.now();
+            const loadingHtml = `<div class="loading-dots"><span></span><span></span><span></span></div>`;
+            appendMessage('bot', loadingHtml, loadingId, true);
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ history: chatHistory })
+                });
+
+                const data = await response.json();
+                
+                // Remove loading
+                const loadingMsg = document.getElementById(loadingId);
+                if (loadingMsg) loadingMsg.remove();
+
+                if (data.success && data.reply) {
+                    // parse markdown
+                    chatHistory.push({ role: 'assistant', content: data.reply });
+                    const parsedReply = marked.parse(data.reply);
+                    appendMessage('bot', parsedReply, null, true);
+                } else {
+                    chatHistory.pop(); // Remove user message from history if failed
+                    appendMessage('bot', 'Üzgünüm, bir hata oluştu. Lütfen tekrar dene.', null, false);
+                }
+            } catch (error) {
+                console.error('Chat error:', error);
+                chatHistory.pop();
+                const loadingMsg = document.getElementById(loadingId);
+                if (loadingMsg) loadingMsg.remove();
+                appendMessage('bot', 'Bağlantı hatası. Lütfen sunucunun çalıştığından emin ol.', null, false);
+            }
+        };
+
+        const appendMessage = (sender, content, id = null, isHtml = false) => {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            if (id) msgDiv.id = id;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isHtml) {
+                contentDiv.innerHTML = content;
+            } else {
+                contentDiv.textContent = content;
+            }
+            
+            msgDiv.appendChild(contentDiv);
+            noviaMessages.appendChild(msgDiv);
+            
+            // Scroll to bottom
+            noviaMessages.scrollTop = noviaMessages.scrollHeight;
+        };
+
+        noviaSend.addEventListener('click', sendMessage);
+        noviaInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
         });
     }
 

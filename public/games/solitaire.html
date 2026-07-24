@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klasik Solitaire</title>
+<style>
+    body {
+        margin: 0;
+        background: radial-gradient(circle, #0f5132 0%, #06402b 100%);
+        font-family: Arial, sans-serif;
+        color: white;
+        height: 100vh;
+        overflow: hidden;
+    }
+    .top-bar {
+        padding: 10px 20px;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: space-between;
+    }
+    .board {
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+    .row {
+        display: flex;
+        gap: 15px;
+    }
+    .pile {
+        width: 80px;
+        height: 120px;
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 5px;
+        position: relative;
+    }
+    .card {
+        width: 80px;
+        height: 120px;
+        background: white;
+        border-radius: 5px;
+        position: absolute;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 5px;
+        box-sizing: border-box;
+        font-weight: bold;
+        cursor: grab;
+        user-select: none;
+    }
+    .card.red { color: red; }
+    .card.black { color: black; }
+    .card-back {
+        background: repeating-linear-gradient(45deg, #0d6efd, #0d6efd 10px, #0b5ed7 10px, #0b5ed7 20px);
+        color: transparent;
+    }
+</style>
+</head>
+<body>
+    <div class="top-bar">
+        <h2>Solitaire</h2>
+        <h2 id="time">00:00</h2>
+    </div>
+    <div class="board">
+        <div class="row" id="top-row">
+            <div class="pile" id="deck">
+                <div class="card card-back"></div>
+            </div>
+            <div class="pile" id="waste"></div>
+            <div style="flex-grow:1"></div>
+            <div class="pile foundation" data-suit="hearts"></div>
+            <div class="pile foundation" data-suit="diamonds"></div>
+            <div class="pile foundation" data-suit="clubs"></div>
+            <div class="pile foundation" data-suit="spades"></div>
+        </div>
+        <div class="row" id="tableau">
+            <!-- 7 piles -->
+        </div>
+    </div>
+    <script>
+        const tableau = document.getElementById('tableau');
+        for(let i=0; i<7; i++) {
+            let p = document.createElement('div');
+            p.className = 'pile';
+            tableau.appendChild(p);
+            
+            for(let j=0; j<=i; j++) {
+                let c = document.createElement('div');
+                c.className = 'card ' + (Math.random()>0.5?'red':'black') + (j<i?' card-back':'');
+                c.style.top = (j * 20) + 'px';
+                if(j==i) {
+                    c.innerHTML = `<span>A</span><span>♥</span>`;
+                    c.draggable = true;
+                }
+                p.appendChild(c);
+            }
+        }
+        
+        let seconds = 0;
+        setInterval(() => {
+            seconds++;
+            let m = Math.floor(seconds/60).toString().padStart(2, '0');
+            let s = (seconds%60).toString().padStart(2, '0');
+            document.getElementById('time').innerText = `${m}:${s}`;
+        }, 1000);
+
+        let dragged = null;
+        document.addEventListener('dragstart', e => {
+            if (e.target.classList && e.target.classList.contains('card')) {
+                dragged = e.target;
+                e.dataTransfer.setData('text/plain', '');
+            }
+        });
+        document.addEventListener('dragover', e => {
+            e.preventDefault();
+        });
+        document.addEventListener('drop', e => {
+            e.preventDefault();
+            if (dragged) {
+                let target = e.target;
+                while (target && !target.classList.contains('pile')) {
+                    target = target.parentElement;
+                }
+                if (target && target.classList.contains('pile')) {
+                    let topOffset = target.children.length * 20;
+                    if (target.classList.contains('foundation') || target.id === 'waste' || target.id === 'deck') topOffset = 0;
+                    dragged.style.top = topOffset + 'px';
+                    target.appendChild(dragged);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

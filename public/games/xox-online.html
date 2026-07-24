@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XOX Online - Çok Oyunculu XOX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --panel-bg: rgba(30, 41, 59, 0.7);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --x-color: #ef4444;
+            --o-color: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at center, #1e293b, var(--bg-color));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+        }
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.875rem; }
+        input, select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(15, 23, 42, 0.6);
+            color: white;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input:focus, select:focus { border-color: var(--primary); }
+        .btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-bottom: 0.75rem;
+        }
+        .btn:hover { background: var(--primary-hover); }
+        .btn:active { transform: scale(0.98); }
+        .btn-secondary { background: rgba(255, 255, 255, 0.1); }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+        
+        #game { display: none; }
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        .cell:hover { background: rgba(255, 255, 255, 0.05); }
+        .cell.x { color: var(--x-color); text-shadow: 0 0 15px rgba(239, 68, 68, 0.5); }
+        .cell.o { color: var(--o-color); text-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+        .status { text-align: center; font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; }
+        .room-info { text-align: center; font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lobby -->
+        <div id="lobby" class="glass-panel">
+            <h1>XOX Online</h1>
+            <div class="form-group">
+                <label>Oda ID</label>
+                <input type="text" id="roomIdInput" placeholder="Katılmak için Oda ID girin">
+            </div>
+
+            <button class="btn" onclick="joinRoom()">Odaya Katıl</button>
+            <button class="btn btn-secondary" onclick="createRoom()">Yeni Oda Kur</button>
+        </div>
+
+        <!-- Game -->
+        <div id="game" class="glass-panel">
+            <h1>XOX Online</h1>
+            <div class="room-info" id="roomDisplay"></div>
+            <div class="status" id="statusDisplay">Rakip bekleniyor...</div>
+            <div class="board" id="board">
+                <!-- Cells generated via JS -->
+            </div>
+            <button class="btn btn-secondary" onclick="resetGameAction()">Oyunu Yeniden Başlat</button>
+            <button class="btn btn-secondary" style="margin-top:0.5rem;" onclick="leaveRoom()">Odadan Ayrıl</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(window.location.origin);
+        let roomId = '';
+        let myRole = '';
+        let currentTurn = 'X';
+        let boardState = Array(9).fill(null);
+        let gameActive = true;
+
+        const lobbyDiv = document.getElementById('lobby');
+        const gameDiv = document.getElementById('game');
+        const statusDisplay = document.getElementById('statusDisplay');
+        const boardDiv = document.getElementById('board');
+
+        // Initialize board UI
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'cell';
+            cell.dataset.index = i;
+            cell.addEventListener('click', () => handleCellClick(i));
+            boardDiv.appendChild(cell);
+        }
+
+        function createRoom() {
+            roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+            document.getElementById('roomIdInput').value = roomId;
+            myRole = 'X';
+            connectToRoom();
+        }
+
+        function joinRoom() {
+            roomId = document.getElementById('roomIdInput').value.trim().toUpperCase();
+            if (!roomId) return alert("Lütfen bir oda ID girin");
+            myRole = 'O'; // Joiners are always O
+            connectToRoom();
+        }
+
+        function connectToRoom() {
+            socket.emit('joinRoom', roomId);
+            lobbyDiv.style.display = 'none';
+            gameDiv.style.display = 'block';
+            document.getElementById('roomDisplay').innerText = `Oda: ${roomId} | Sen: ${myRole}`;
+            updateStatus();
+        }
+
+        function leaveRoom() {
+            location.reload();
+        }
+
+        function handleCellClick(index) {
+            if (!gameActive || boardState[index] || currentTurn !== myRole) return;
+            
+            makeMove(index, myRole);
+            socket.emit('gameAction', { room: roomId, action: 'move', data: { index, player: myRole } });
+        }
+
+        function makeMove(index, player) {
+            boardState[index] = player;
+            const cell = boardDiv.children[index];
+            cell.innerText = player;
+            cell.classList.add(player.toLowerCase());
+
+            if (checkWin(player)) {
+                gameActive = false;
+                statusDisplay.innerText = `${player} Kazandı!`;
+                statusDisplay.style.color = player === 'X' ? 'var(--x-color)' : 'var(--o-color)';
+                return;
+            }
+
+            if (!boardState.includes(null)) {
+                gameActive = false;
+                statusDisplay.innerText = `Berabere!`;
+                statusDisplay.style.color = 'var(--text-main)';
+                return;
+            }
+
+            currentTurn = currentTurn === 'X' ? 'O' : 'X';
+            updateStatus();
+        }
+
+        function updateStatus() {
+            if (!gameActive) return;
+            if (currentTurn === myRole) {
+                statusDisplay.innerText = "Sıra Sende!";
+                statusDisplay.style.color = 'var(--primary)';
+            } else {
+                statusDisplay.innerText = "Sıra Rakipte";
+                statusDisplay.style.color = 'var(--text-muted)';
+            }
+        }
+
+        const winningCombinations = [
+            [0,1,2], [3,4,5], [6,7,8], // rows
+            [0,3,6], [1,4,7], [2,5,8], // cols
+            [0,4,8], [2,4,6]           // diagonals
+        ];
+
+        function checkWin(player) {
+            return winningCombinations.some(comb => {
+                return comb.every(idx => boardState[idx] === player);
+            });
+        }
+
+        function resetGameAction() {
+            socket.emit('gameAction', { room: roomId, action: 'reset', data: {} });
+            resetGame();
+        }
+
+        function resetGame() {
+            boardState = Array(9).fill(null);
+            currentTurn = 'X';
+            gameActive = true;
+            statusDisplay.style.color = 'var(--text-main)';
+            Array.from(boardDiv.children).forEach(cell => {
+                cell.innerText = '';
+                cell.className = 'cell';
+            });
+            updateStatus();
+        }
+
+        // Socket listeners
+        socket.on('gameAction', ({ action, data }) => {
+            if (action === 'move') {
+                makeMove(data.index, data.player);
+            } else if (action === 'reset') {
+                resetGame();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hedef 4 Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --board-bg: #1e3a8a;
+            --p1-color: #ef4444; /* Red */
+            --p2-color: #eab308; /* Yellow */
+            --empty-color: #0f172a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+        body {
+            background: var(--bg-color);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 1rem;
+        }
+        .panel {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+        h1 { margin-bottom: 1.5rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+        input, select, button {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-size: 1rem;
+        }
+        input, select {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background: #2563eb; }
+        .btn-alt { background: rgba(255,255,255,0.1); }
+        .btn-alt:hover { background: rgba(255,255,255,0.2); }
+        
+        #game { display: none; }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 0.5rem;
+        }
+        .turn-indicator { font-weight: 700; font-size: 1.2rem; }
+        
+        .board {
+            background: var(--board-bg);
+            padding: 10px;
+            border-radius: 10px;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+        }
+        .cell {
+            aspect-ratio: 1;
+            background: var(--empty-color);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
+        }
+        .cell:hover { transform: scale(0.95); }
+        .cell.red { background: var(--p1-color); box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3), 0 0 15px rgba(239,68,68,0.5); }
+        .cell.yellow { background: var(--p2-color); box-shadow: inset 0 -5px 10px rgba(0,0,0,0.3), 0 0 15px rgba(234,179,8,0.5); }
+        
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lobby -->
+        <div id="lobby" class="panel">
+            <h1>Hedef 4</h1>
+            <input type="text" id="roomId" placeholder="Oda ID">
+            <button onclick="joinRoom()">Oyuna Katıl</button>
+            <button class="btn-alt" onclick="createRoom()">Yeni Oyun Kur</button>
+        </div>
+
+        <!-- Game -->
+        <div id="game" class="panel">
+            <h1>Hedef 4</h1>
+            <div class="status-bar">
+                <span id="roomCodeDisplay">Oda: ---</span>
+                <span id="turnDisplay" class="turn-indicator">Sıra Kırmızıda</span>
+            </div>
+            
+            <div class="board" id="board">
+                <!-- 42 cells (7 cols x 6 rows) -->
+            </div>
+            
+            <button class="btn-alt" onclick="resetGameAction()">Oyunu Yeniden Başlat</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(window.location.origin);
+        let roomId = '';
+        let myColor = '';
+        let currentTurn = 'red';
+        let gameActive = true;
+        const cols = 7;
+        const rows = 6;
+        let boardState = Array(rows).fill(null).map(() => Array(cols).fill(null));
+
+        const boardDiv = document.getElementById('board');
+        
+        // Init board UI
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.r = r;
+                cell.dataset.c = c;
+                cell.addEventListener('click', () => handleColClick(c));
+                boardDiv.appendChild(cell);
+            }
+        }
+
+        function createRoom() {
+            roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+            document.getElementById('roomId').value = roomId;
+            myColor = 'red';
+            connectToRoom();
+        }
+
+        function joinRoom() {
+            roomId = document.getElementById('roomId').value.trim().toUpperCase();
+            if (!roomId) return alert("Lütfen oda kodu girin");
+            myColor = 'yellow'; // Joiners are always yellow
+            connectToRoom();
+        }
+
+        function connectToRoom() {
+            socket.emit('joinRoom', roomId);
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('roomCodeDisplay').innerText = `Oda: ${roomId} (${myColor === 'red' ? 'Kırmızı' : 'Sarı'})`;
+            updateTurnDisplay();
+        }
+
+        function handleColClick(c) {
+            if (!gameActive || currentTurn !== myColor) return;
+            
+            // Find lowest empty row in col
+            let r = -1;
+            for (let i = rows - 1; i >= 0; i--) {
+                if (!boardState[i][c]) {
+                    r = i;
+                    break;
+                }
+            }
+            if (r === -1) return; // Col full
+
+            makeMove(r, c, myColor);
+            socket.emit('gameAction', { room: roomId, action: 'drop', data: { r, c, color: myColor } });
+        }
+
+        function getCellUI(r, c) {
+            return boardDiv.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+        }
+
+        function makeMove(r, c, color) {
+            boardState[r][c] = color;
+            const cellUI = getCellUI(r, c);
+            cellUI.classList.add(color);
+
+            if (checkWin(r, c, color)) {
+                gameActive = false;
+                const winText = color === 'red' ? 'KIRMIZI' : 'SARI';
+                document.getElementById('turnDisplay').innerText = `${winText} KAZANDI!`;
+                document.getElementById('turnDisplay').style.color = color === 'red' ? 'var(--p1-color)' : 'var(--p2-color)';
+                return;
+            }
+
+            currentTurn = currentTurn === 'red' ? 'yellow' : 'red';
+            updateTurnDisplay();
+        }
+
+        function updateTurnDisplay() {
+            if (!gameActive) return;
+            const td = document.getElementById('turnDisplay');
+            if (currentTurn === myColor) {
+                td.innerText = "SIRA SENDE";
+                td.style.color = '#fff';
+            } else {
+                td.innerText = "SIRA RAKİPTE";
+                td.style.color = 'rgba(255,255,255,0.5)';
+            }
+        }
+
+        function checkWin(r, c, color) {
+            return checkDirection(r, c, color, 1, 0) || // horizontal
+                   checkDirection(r, c, color, 0, 1) || // vertical
+                   checkDirection(r, c, color, 1, 1) || // diag down-right
+                   checkDirection(r, c, color, 1, -1);  // diag up-right
+        }
+
+        function checkDirection(r, c, color, dr, dc) {
+            let count = 1;
+            for (let i = 1; i < 4; i++) {
+                const nr = r + dr*i, nc = c + dc*i;
+                if (nr>=0 && nr<rows && nc>=0 && nc<cols && boardState[nr][nc] === color) count++; else break;
+            }
+            for (let i = 1; i < 4; i++) {
+                const nr = r - dr*i, nc = c - dc*i;
+                if (nr>=0 && nr<rows && nc>=0 && nc<cols && boardState[nr][nc] === color) count++; else break;
+            }
+            return count >= 4;
+        }
+
+        function resetGameAction() {
+            socket.emit('gameAction', { room: roomId, action: 'reset', data: {} });
+            resetGame();
+        }
+
+        function resetGame() {
+            boardState = Array(rows).fill(null).map(() => Array(cols).fill(null));
+            currentTurn = 'red';
+            gameActive = true;
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.className = 'cell';
+            });
+            updateTurnDisplay();
+        }
+
+        socket.on('gameAction', ({ action, data }) => {
+            if (action === 'drop') {
+                makeMove(data.r, data.c, data.color);
+            } else if (action === 'reset') {
+                resetGame();
+            }
+        });
+    </script>
+</body>
+</html>

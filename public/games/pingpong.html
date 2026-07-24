@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Masa Tenisi</title>
+<style>
+  body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; height: 100vh; background: radial-gradient(circle, #1a2a6c, #112b3c, #000000); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  .game-container { display: flex; flex-direction: column; align-items: center; }
+  canvas { background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.2); border-radius: 10px; box-shadow: 0 0 30px rgba(0, 191, 255, 0.3); backdrop-filter: blur(10px); cursor: none; }
+  .score-board { display: flex; justify-content: space-between; width: 700px; color: white; font-size: 3rem; margin-bottom: 20px; text-shadow: 0 0 15px rgba(0, 191, 255, 0.8); font-weight: bold; }
+  .title { color: #fff; font-size: 4rem; margin-bottom: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 10px; text-shadow: 0 0 20px #00bfff; }
+</style>
+</head>
+<body>
+  <div class="game-container">
+    <div class="title">MASA TENİSİ</div>
+    <div class="score-board">
+      <span id="playerScore">0</span>
+      <span id="compScore">0</span>
+    </div>
+    <canvas id="pong" width="700" height="450"></canvas>
+  </div>
+  <script>
+    const canvas = document.getElementById('pong');
+    const ctx = canvas.getContext('2d');
+    
+    const user = { x: 10, y: canvas.height/2 - 50, width: 10, height: 100, color: '#00bfff', score: 0 };
+    const comp = { x: canvas.width - 20, y: canvas.height/2 - 50, width: 10, height: 100, color: '#ff0055', score: 0 };
+    const net = { x: canvas.width/2 - 1, y: 0, width: 2, height: 15, color: 'rgba(255,255,255,0.5)' };
+    const ball = { x: canvas.width/2, y: canvas.height/2, radius: 10, speed: 7, velocityX: 7, velocityY: 7, color: '#fff' };
+    
+    function drawRect(x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); ctx.shadowBlur = 15; ctx.shadowColor = color; }
+    function drawCircle(x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI*2, false); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 15; ctx.shadowColor = color; }
+    function drawNet() { for(let i=0; i<=canvas.height; i+=30) { drawRect(net.x, net.y + i, net.width, net.height, net.color); ctx.shadowBlur = 0; } }
+    
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawNet();
+      drawRect(user.x, user.y, user.width, user.height, user.color);
+      drawRect(comp.x, comp.y, comp.width, comp.height, comp.color);
+      drawCircle(ball.x, ball.y, ball.radius, ball.color);
+    }
+    
+    canvas.addEventListener('mousemove', e => { 
+      let rect = canvas.getBoundingClientRect(); 
+      user.y = e.clientY - rect.top - user.height/2; 
+      if(user.y < 0) user.y = 0;
+      if(user.y + user.height > canvas.height) user.y = canvas.height - user.height;
+    });
+    
+    function collision(b, p) {
+      b.top = b.y - b.radius; b.bottom = b.y + b.radius; b.left = b.x - b.radius; b.right = b.x + b.radius;
+      p.top = p.y; p.bottom = p.y + p.height; p.left = p.x; p.right = p.x + p.width;
+      return b.right > p.left && b.bottom > p.top && b.left < p.right && b.top < p.bottom;
+    }
+    
+    function resetBall() { 
+      ball.x = canvas.width/2; ball.y = canvas.height/2; 
+      ball.speed = 7; 
+      ball.velocityX = (ball.velocityX > 0 ? -1 : 1) * 7; 
+      ball.velocityY = 7;
+    }
+    
+    function update() {
+      ball.x += ball.velocityX; ball.y += ball.velocityY;
+      let computerLevel = 0.08;
+      comp.y += (ball.y - (comp.y + comp.height/2)) * computerLevel;
+      if(comp.y < 0) comp.y = 0;
+      if(comp.y + comp.height > canvas.height) comp.y = canvas.height - comp.height;
+
+      if(ball.y - ball.radius < 0 || ball.y + ball.radius > canvas.height) ball.velocityY = -ball.velocityY;
+      
+      let player = (ball.x + ball.radius < canvas.width/2) ? user : comp;
+      if(collision(ball, player)) {
+        let collidePoint = (ball.y - (player.y + player.height/2));
+        collidePoint = collidePoint / (player.height/2);
+        let angleRad = (Math.PI/4) * collidePoint;
+        let direction = (ball.x + ball.radius < canvas.width/2) ? 1 : -1;
+        ball.velocityX = direction * ball.speed * Math.cos(angleRad);
+        ball.velocityY = ball.speed * Math.sin(angleRad);
+        ball.speed += 0.5;
+      }
+      
+      if(ball.x - ball.radius < 0) { comp.score++; document.getElementById('compScore').innerText = comp.score; resetBall(); }
+      else if(ball.x + ball.radius > canvas.width) { user.score++; document.getElementById('playerScore').innerText = user.score; resetBall(); }
+    }
+    
+    function game() { update(); render(); requestAnimationFrame(game); }
+    game();
+  </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Sudoku</title>
+<style>
+  :root { --bg: #0f172a; --board: #1e293b; --text: #f8fafc; --cell: #334155; --border: #475569; --highlight: #3b82f6; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
+  h1 { font-size: 3rem; margin-bottom: 20px; text-shadow: 0 4px 15px rgba(59,130,246,0.5); color: var(--highlight); }
+  .board { display: grid; grid-template-columns: repeat(9, 1fr); gap: 1px; background: var(--border); padding: 2px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .cell { width: 50px; height: 50px; background: var(--board); display: flex; justify-content: center; align-items: center; font-size: 1.5rem; cursor: pointer; transition: background 0.2s; user-select: none; }
+  .cell:hover { background: var(--cell); }
+  .cell.fixed { font-weight: bold; color: #94a3b8; cursor: default; }
+  .cell.selected { background: var(--highlight); color: white; }
+  .cell.error { color: #ef4444; }
+  .border-right { border-right: 2px solid #94a3b8 !important; }
+  .border-bottom { border-bottom: 2px solid #94a3b8 !important; }
+  .controls { margin-top: 30px; display: flex; gap: 15px; }
+  button { background: var(--highlight); color: white; border: none; padding: 12px 24px; border-radius: 25px; font-size: 1.1rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; font-weight: 600; }
+  button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(59,130,246,0.4); }
+  .numpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+  .numpad-btn { background: var(--cell); width: 60px; height: 60px; border-radius: 50%; font-size: 1.5rem; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: background 0.2s; user-select: none; }
+  .numpad-btn:hover { background: var(--highlight); }
+</style>
+</head>
+<body>
+  <h1>Sudoku</h1>
+  <div style="display:flex; gap: 40px; align-items: flex-start;">
+    <div class="board" id="board"></div>
+    <div>
+      <div class="numpad" id="numpad"></div>
+      <div class="controls">
+        <button onclick="newGame()">Yeni Oyun</button>
+        <button onclick="checkGame()">Kontrol Et</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const numpadEl = document.getElementById('numpad');
+    let selectedCell = null;
+    let grid = [];
+    
+    function generateSudoku() {
+      const solution = [
+        [5,3,4,6,7,8,9,1,2],
+        [6,7,2,1,9,5,3,4,8],
+        [1,9,8,3,4,2,5,6,7],
+        [8,5,9,7,6,1,4,2,3],
+        [4,2,6,8,5,3,7,9,1],
+        [7,1,3,9,2,4,8,5,6],
+        [9,6,1,5,3,7,2,8,4],
+        [2,8,7,4,1,9,6,3,5],
+        [3,4,5,2,8,6,1,7,9]
+      ];
+      grid = JSON.parse(JSON.stringify(solution));
+      for(let i=0; i<40; i++) {
+        let r = Math.floor(Math.random()*9);
+        let c = Math.floor(Math.random()*9);
+        grid[r][c] = 0;
+      }
+      return {solution, grid};
+    }
+
+    let gameData;
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      for(let r=0; r<9; r++) {
+        for(let c=0; c<9; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          if(c === 2 || c === 5) cell.classList.add('border-right');
+          if(r === 2 || r === 5) cell.classList.add('border-bottom');
+          
+          cell.dataset.r = r;
+          cell.dataset.c = c;
+          
+          if(gameData.grid[r][c] !== 0) {
+            cell.textContent = gameData.grid[r][c];
+            cell.classList.add('fixed');
+          }
+          cell.addEventListener('click', () => selectCell(cell));
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    function renderNumpad() {
+      numpadEl.innerHTML = '';
+      for(let i=1; i<=9; i++) {
+        const btn = document.createElement('div');
+        btn.className = 'numpad-btn';
+        btn.textContent = i;
+        btn.onclick = () => fillCell(i);
+        numpadEl.appendChild(btn);
+      }
+      const erase = document.createElement('div');
+      erase.className = 'numpad-btn';
+      erase.textContent = 'Sil';
+      erase.onclick = () => fillCell('');
+      numpadEl.appendChild(erase);
+    }
+
+    function selectCell(cell) {
+      document.querySelectorAll('.cell').forEach(c => c.classList.remove('selected'));
+      cell.classList.add('selected');
+      selectedCell = cell;
+    }
+
+    function fillCell(val) {
+      if(selectedCell && !selectedCell.classList.contains('fixed')) {
+        selectedCell.textContent = val;
+        selectedCell.classList.remove('error');
+      }
+    }
+
+    function checkGame() {
+      const cells = document.querySelectorAll('.cell');
+      let win = true;
+      cells.forEach((cell, idx) => {
+        let r = Math.floor(idx/9);
+        let c = idx%9;
+        let val = parseInt(cell.textContent) || 0;
+        if(val !== gameData.solution[r][c]) {
+          if(!cell.classList.contains('fixed') && val !== 0) {
+            cell.classList.add('error');
+          }
+          win = false;
+        } else {
+          cell.classList.remove('error');
+        }
+      });
+      if(win) alert("Kazandınız!");
+    }
+
+    function newGame() {
+      gameData = generateSudoku();
+      selectedCell = null;
+      renderBoard();
+      renderNumpad();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if(!selectedCell) return;
+      if(e.key >= '1' && e.key <= '9') {
+        fillCell(e.key);
+      } else if (e.key === 'Backspace' || e.key === 'Delete') {
+        fillCell('');
+      } else if (e.key.startsWith('Arrow')) {
+        let r = parseInt(selectedCell.dataset.r);
+        let c = parseInt(selectedCell.dataset.c);
+        if (e.key === 'ArrowUp' && r > 0) r--;
+        if (e.key === 'ArrowDown' && r < 8) r++;
+        if (e.key === 'ArrowLeft' && c > 0) c--;
+        if (e.key === 'ArrowRight' && c < 8) c++;
+        const nextCell = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+        if (nextCell) selectCell(nextCell);
+      }
+    });
+
+    newGame();
+  </script>
+</body>
+</html>

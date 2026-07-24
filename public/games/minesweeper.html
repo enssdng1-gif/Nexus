@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern Mayın Tarlası</title>
+<style>
+  :root { --bg: #2c3e50; --board: #34495e; --hidden: #7f8c8d; --revealed: #bdc3c7; --text: #ecf0f1; }
+  body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; flex-direction: column; }
+  h1 { font-size: 2.5rem; margin-bottom: 10px; color: #e74c3c; text-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+  .header { display: flex; justify-content: space-between; width: 370px; margin-bottom: 20px; font-size: 1.2rem; background: rgba(0,0,0,0.2); padding: 10px 20px; border-radius: 8px; box-sizing: border-box; }
+  .board { display: grid; grid-template-columns: repeat(10, 1fr); gap: 2px; background: #2c3e50; padding: 5px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 2px solid #95a5a6; }
+  .cell { width: 35px; height: 35px; background: var(--hidden); border-radius: 4px; display: flex; justify-content: center; align-items: center; font-weight: bold; font-size: 1.2rem; cursor: pointer; transition: background 0.1s; box-shadow: inset -2px -2px 5px rgba(0,0,0,0.2), inset 2px 2px 5px rgba(255,255,255,0.2); user-select: none; }
+  .cell:hover { background: #95a5a6; }
+  .cell.revealed { background: var(--revealed); color: #2c3e50; box-shadow: none; cursor: default; }
+  .cell.mine { background: #e74c3c; color: white; }
+  .controls { margin-top: 20px; }
+  button { background: #2980b9; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 1.1rem; transition: background 0.2s; font-weight: bold; }
+  button:hover { background: #3498db; }
+</style>
+</head>
+<body>
+  <h1>Mayın Tarlası</h1>
+  <div class="header">
+    <div>💣 <span id="mines-count">10</span></div>
+    <div>⏱️ <span id="timer">0</span></div>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="controls">
+    <button onclick="init()">Yeniden Başlat</button>
+  </div>
+
+  <script>
+    const ROWS = 10, COLS = 10, MINES = 10;
+    let grid = [], revealedCount = 0, gameOver = false, timer = 0, interval;
+
+    function init() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+      grid = [];
+      revealedCount = 0;
+      gameOver = false;
+      timer = 0;
+      clearInterval(interval);
+      document.getElementById('timer').innerText = timer;
+      document.getElementById('mines-count').innerText = MINES;
+      interval = setInterval(() => { if(!gameOver) document.getElementById('timer').innerText = ++timer; }, 1000);
+
+      for(let r=0; r<ROWS; r++) {
+        let row = [];
+        for(let c=0; c<COLS; c++) {
+          let cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.addEventListener('click', () => reveal(r, c));
+          cell.addEventListener('contextmenu', (e) => { e.preventDefault(); flag(r, c); });
+          boardEl.appendChild(cell);
+          row.push({el: cell, mine: false, revealed: false, flagged: false, count: 0});
+        }
+        grid.push(row);
+      }
+      
+      let minesPlaced = 0;
+      while(minesPlaced < MINES) {
+        let r = Math.floor(Math.random()*ROWS);
+        let c = Math.floor(Math.random()*COLS);
+        if(!grid[r][c].mine) { grid[r][c].mine = true; minesPlaced++; }
+      }
+
+      for(let r=0; r<ROWS; r++) {
+        for(let c=0; c<COLS; c++) {
+          if(!grid[r][c].mine) {
+            let count = 0;
+            for(let dr=-1; dr<=1; dr++) {
+              for(let dc=-1; dc<=1; dc++) {
+                if(r+dr>=0 && r+dr<ROWS && c+dc>=0 && c+dc<COLS && grid[r+dr][c+dc].mine) count++;
+              }
+            }
+            grid[r][c].count = count;
+          }
+        }
+      }
+    }
+
+    function reveal(r, c) {
+      if(gameOver || grid[r][c].revealed || grid[r][c].flagged) return;
+      let cell = grid[r][c];
+      cell.revealed = true;
+      cell.el.classList.add('revealed');
+      
+      if(cell.mine) {
+        cell.el.classList.add('mine');
+        cell.el.innerText = '💣';
+        endGame(false);
+        return;
+      }
+      
+      if(cell.count > 0) {
+        cell.el.innerText = cell.count;
+        const colors = ['#2980b9','#27ae60','#c0392b','#8e44ad','#d35400','#16a085','#000','#333'];
+        cell.el.style.color = colors[cell.count-1] || '#000';
+      } else {
+        for(let dr=-1; dr<=1; dr++) {
+          for(let dc=-1; dc<=1; dc++) {
+            if(r+dr>=0 && r+dr<ROWS && c+dc>=0 && c+dc<COLS) reveal(r+dr, c+dc);
+          }
+        }
+      }
+      revealedCount++;
+      if(revealedCount === ROWS*COLS - MINES) endGame(true);
+    }
+
+    function flag(r, c) {
+      if(gameOver || grid[r][c].revealed) return;
+      let cell = grid[r][c];
+      cell.flagged = !cell.flagged;
+      cell.el.innerText = cell.flagged ? '🚩' : '';
+      let flags = 0;
+      for (let row of grid) for (let col of row) if (col.flagged) flags++;
+      document.getElementById('mines-count').innerText = MINES - flags;
+    }
+
+    function endGame(win) {
+      gameOver = true;
+      clearInterval(interval);
+      for(let r=0; r<ROWS; r++) {
+        for(let c=0; c<COLS; c++) {
+          if(grid[r][c].mine) {
+            grid[r][c].el.classList.add('revealed', 'mine');
+            grid[r][c].el.innerText = '💣';
+          }
+        }
+      }
+      setTimeout(() => alert(win ? 'Kazandınız!' : 'Oyun Bitti!'), 100);
+    }
+
+    init();
+  </script>
+</body>
+</html>

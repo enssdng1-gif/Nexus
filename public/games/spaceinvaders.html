@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uzay İstilacıları</title>
+<style>
+    body {
+        margin: 0;
+        background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+        color: white;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        font-family: 'Courier New', Courier, monospace;
+        height: 100vh;
+        overflow: hidden;
+    }
+    h1 { margin-top: 20px; text-shadow: 0 0 10px #0ff; }
+    canvas {
+        background-color: #000;
+        border: 2px solid #0ff;
+        box-shadow: 0 0 20px #0ff;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+    <h1>Uzay İstilacıları</h1>
+    <p>Puan: <span id="score">0</span></p>
+    <canvas id="game" width="600" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        
+        let player = { x: 275, y: 350, w: 50, h: 20, speed: 5, dx: 0 };
+        let bullets = [];
+        let enemies = [];
+        let score = 0;
+        let enemyDir = 1;
+        let enemySpeed = 1;
+        let gameOver = false;
+        
+        for(let i=0; i<5; i++) {
+            for(let j=0; j<10; j++) {
+                enemies.push({ x: 30 + j*50, y: 30 + i*40, w: 30, h: 20, status: 1 });
+            }
+        }
+        
+        document.addEventListener('keydown', e => {
+            if(e.key === 'ArrowLeft') player.dx = -player.speed;
+            if(e.key === 'ArrowRight') player.dx = player.speed;
+            if(e.key === ' ') {
+                bullets.push({ x: player.x + player.w/2 - 2, y: player.y, w: 4, h: 10 });
+            }
+        });
+        document.addEventListener('keyup', e => {
+            if(e.key === 'ArrowLeft' || e.key === 'ArrowRight') player.dx = 0;
+        });
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (gameOver) {
+                ctx.fillStyle = 'red';
+                ctx.font = '30px Arial';
+                ctx.fillText('OYUN BİTTİ!', 220, 200);
+                return;
+            }
+
+            // Player
+            ctx.fillStyle = '#0f0';
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#0f0';
+            ctx.fillRect(player.x, player.y, player.w, player.h);
+            player.x += player.dx;
+            if(player.x < 0) player.x = 0;
+            if(player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+            
+            // Bullets
+            ctx.fillStyle = '#ff0';
+            ctx.shadowColor = '#ff0';
+            for(let i=0; i<bullets.length; i++) {
+                ctx.fillRect(bullets[i].x, bullets[i].y, bullets[i].w, bullets[i].h);
+                bullets[i].y -= 7;
+                if(bullets[i].y < 0) {
+                    bullets.splice(i, 1);
+                    i--;
+                }
+            }
+            
+            // Enemies
+            ctx.fillStyle = '#f0f';
+            ctx.shadowColor = '#f0f';
+            let allDead = true;
+            let moveDown = false;
+
+            for(let i=0; i<enemies.length; i++) {
+                let e = enemies[i];
+                if(e.status === 1) {
+                    allDead = false;
+                    
+                    e.x += enemySpeed * enemyDir;
+                    if(e.x + e.w > canvas.width || e.x < 0) {
+                        moveDown = true;
+                    }
+                    
+                    if (e.y + e.h >= player.y) {
+                        gameOver = true;
+                    }
+
+                    ctx.fillRect(e.x, e.y, e.w, e.h);
+                    
+                    // Collision
+                    for(let j=0; j<bullets.length; j++) {
+                        let b = bullets[j];
+                        if(b.x > e.x && b.x < e.x + e.w && b.y > e.y && b.y < e.y + e.h) {
+                            e.status = 0;
+                            bullets.splice(j, 1);
+                            score += 10;
+                            document.getElementById('score').innerText = score;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if(moveDown) {
+                enemyDir *= -1;
+                for(let i=0; i<enemies.length; i++) {
+                    let e = enemies[i];
+                    if(e.status === 1) {
+                        e.x += enemySpeed * enemyDir;
+                        e.y += 20;
+                    }
+                }
+            }
+            
+            if(allDead) {
+                ctx.fillStyle = 'white';
+                ctx.font = '30px Arial';
+                ctx.fillText('KAZANDINIZ!', 220, 200);
+            } else {
+                requestAnimationFrame(draw);
+            }
+        }
+        draw();
+    </script>
+</body>
+</html>

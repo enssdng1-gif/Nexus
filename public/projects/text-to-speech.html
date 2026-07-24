@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Text to Speech Reader</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: #fdfbfb;
+    background: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .app-container {
+    background: white;
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+    max-width: 600px;
+    width: 100%;
+  }
+  h1 {
+    color: #2d3748;
+    margin-bottom: 25px;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .icon-wave {
+    display: inline-block;
+    animation: wave 2s infinite ease-in-out;
+  }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.5); }
+  }
+  textarea {
+    width: 100%;
+    height: 150px;
+    padding: 15px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    resize: none;
+    font-family: inherit;
+    font-size: 16px;
+    color: #4a5568;
+    margin-bottom: 20px;
+    outline: none;
+    transition: border-color 0.3s;
+  }
+  textarea:focus { border-color: #667eea; }
+  
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 25px;
+  }
+  .control-group { display: flex; flex-direction: column; gap: 8px; }
+  label { font-size: 14px; font-weight: 600; color: #718096; }
+  
+  select {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-family: inherit;
+    outline: none;
+    background: #f7fafc;
+  }
+  
+  input[type="range"] {
+    width: 100%;
+    accent-color: #667eea;
+  }
+  
+  .buttons {
+    display: flex;
+    gap: 15px;
+  }
+  button {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  button:active { transform: scale(0.98); }
+  button:hover { opacity: 0.9; }
+  
+  #speakBtn { background: #667eea; color: white; }
+  #stopBtn { background: #fc8181; color: white; }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <h1>
+    <span class="icon-wave">🔊</span> Text to Speech
+  </h1>
+  
+  <textarea id="textInput" placeholder="Enter text here to be spoken out loud..."></textarea>
+  
+  <div class="controls">
+    <div class="control-group" style="grid-column: span 2;">
+      <label for="voiceSelect">Voice</label>
+      <select id="voiceSelect"></select>
+    </div>
+    
+    <div class="control-group">
+      <label for="rate">Rate (<span id="rateVal">1</span>)</label>
+      <input type="range" id="rate" min="0.5" max="2" value="1" step="0.1">
+    </div>
+    
+    <div class="control-group">
+      <label for="pitch">Pitch (<span id="pitchVal">1</span>)</label>
+      <input type="range" id="pitch" min="0" max="2" value="1" step="0.1">
+    </div>
+  </div>
+  
+  <div class="buttons">
+    <button id="speakBtn">Speak</button>
+    <button id="stopBtn">Stop</button>
+  </div>
+</div>
+
+<script>
+  const synth = window.speechSynthesis;
+  const textInput = document.getElementById('textInput');
+  const voiceSelect = document.getElementById('voiceSelect');
+  const rate = document.getElementById('rate');
+  const rateVal = document.getElementById('rateVal');
+  const pitch = document.getElementById('pitch');
+  const pitchVal = document.getElementById('pitchVal');
+  const speakBtn = document.getElementById('speakBtn');
+  const stopBtn = document.getElementById('stopBtn');
+
+  let voices = [];
+
+  function populateVoiceList() {
+    voices = synth.getVoices();
+    voiceSelect.innerHTML = '';
+    
+    voices.forEach((voice, i) => {
+      const option = document.createElement('option');
+      option.textContent = `${voice.name} (${voice.lang})`;
+      option.setAttribute('data-lang', voice.lang);
+      option.setAttribute('data-name', voice.name);
+      voiceSelect.appendChild(option);
+    });
+  }
+
+  populateVoiceList();
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoiceList;
+  }
+
+  rate.addEventListener('input', () => rateVal.textContent = rate.value);
+  pitch.addEventListener('input', () => pitchVal.textContent = pitch.value);
+
+  function speak() {
+    if (synth.speaking) {
+      console.error('speechSynthesis.speaking');
+      return;
+    }
+    if (textInput.value !== '') {
+      const utterThis = new SpeechSynthesisUtterance(textInput.value);
+      
+      const selectedOption = voiceSelect.selectedOptions[0].getAttribute('data-name');
+      for (let i = 0; i < voices.length; i++) {
+        if (voices[i].name === selectedOption) {
+          utterThis.voice = voices[i];
+          break;
+        }
+      }
+      
+      utterThis.pitch = pitch.value;
+      utterThis.rate = rate.value;
+      
+      synth.speak(utterThis);
+    }
+  }
+
+  speakBtn.addEventListener('click', () => {
+    if (synth.speaking) synth.cancel();
+    speak();
+  });
+
+  stopBtn.addEventListener('click', () => {
+    synth.cancel();
+  });
+</script>
+</body>
+</html>

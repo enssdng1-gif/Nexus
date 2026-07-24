@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dama Online</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --accent: #d97706; /* Amber */
+            --board-light: #fcd34d;
+            --board-dark: #78350f;
+            --p1-piece: #ef4444; /* Red */
+            --p2-piece: #1f2937; /* Black/Dark gray */
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to bottom right, #27272a, var(--bg-dark));
+            color: #f4f4f5;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            padding: 2rem;
+        }
+        .card {
+            background: rgba(24, 24, 27, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        h1 {
+            font-family: 'Playfair Display', serif;
+            text-align: center;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            color: var(--accent);
+        }
+        .input-group { margin-bottom: 1.5rem; }
+        input, select {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.2);
+            color: white;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 0.5rem;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-bottom: 1rem;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+        .btn-outline:hover { background: rgba(217, 119, 6, 0.1); }
+        
+        #game { display: none; }
+        
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .board-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto 2rem auto;
+            border: 8px solid #451a03;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: 100%;
+            aspect-ratio: 1;
+        }
+        .square {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .square.light { background-color: var(--board-light); }
+        .square.dark { background-color: var(--board-dark); }
+        
+        .square.highlight { outline: 3px solid #3b82f6; outline-offset: -3px; z-index: 10; cursor: pointer; }
+
+        .piece {
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: white;
+        }
+        .piece:hover { transform: scale(1.1); }
+        .piece.red { background-color: var(--p1-piece); border: 2px solid #b91c1c; }
+        .piece.black { background-color: var(--p2-piece); border: 2px solid #111827; }
+        .piece.king::after { content: '👑'; font-size: 1.2rem; }
+        .piece.selected { outline: 3px solid #3b82f6; outline-offset: 2px; }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Lobby -->
+        <div id="lobby" class="card">
+            <h1>Dama Online</h1>
+            <div class="input-group">
+                <label>Oda ID</label>
+                <input type="text" id="roomId" placeholder="Oda Kodunu Girin">
+            </div>
+
+            <button class="btn" onclick="joinRoom()">Oyuna Katıl</button>
+            <button class="btn btn-outline" onclick="createRoom()">Yeni Oyun Kur</button>
+        </div>
+
+        <!-- Game -->
+        <div id="game" class="card">
+            <div class="header-info">
+                <span id="roomInfo">Oda: ---</span>
+                <span id="turnInfo" style="color: var(--accent);">Sıra Kırmızıda</span>
+            </div>
+            
+            <div class="board-container">
+                <div class="board" id="board">
+                    <!-- JS generated -->
+                </div>
+            </div>
+
+            <button class="btn btn-outline" onclick="resetGameAction()">Oyunu Yeniden Başlat</button>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io(window.location.origin);
+        let roomId = '';
+        let myColor = '';
+        let currentTurn = 'red';
+        let gameActive = true;
+        let selectedPiece = null;
+        let boardState = []; // 8x8 array: null or {color: 'red'|'black', isKing: boolean}
+
+        const boardDiv = document.getElementById('board');
+
+        function initBoardState() {
+            boardState = Array(8).fill(null).map(() => Array(8).fill(null));
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    if ((r + c) % 2 !== 0) {
+                        if (r < 3) boardState[r][c] = { color: 'black', isKing: false };
+                        else if (r > 4) boardState[r][c] = { color: 'red', isKing: false };
+                    }
+                }
+            }
+        }
+
+        function renderBoard() {
+            boardDiv.innerHTML = '';
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const sq = document.createElement('div');
+                    sq.className = `square ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                    sq.dataset.r = r;
+                    sq.dataset.c = c;
+
+                    sq.addEventListener('click', () => handleSquareClick(r, c));
+
+                    const pieceData = boardState[r][c];
+                    if (pieceData) {
+                        const piece = document.createElement('div');
+                        piece.className = `piece ${pieceData.color} ${pieceData.isKing ? 'king' : ''}`;
+                        if (selectedPiece && selectedPiece.r === r && selectedPiece.c === c) {
+                            piece.classList.add('selected');
+                        }
+                        piece.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            handlePieceClick(r, c, pieceData.color);
+                        });
+                        sq.appendChild(piece);
+                    }
+                    boardDiv.appendChild(sq);
+                }
+            }
+        }
+
+        function createRoom() {
+            roomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+            document.getElementById('roomId').value = roomId;
+            myColor = 'red';
+            connectToRoom();
+        }
+
+        function joinRoom() {
+            roomId = document.getElementById('roomId').value.trim().toUpperCase();
+            if (!roomId) return alert("Oda Kodunu Girin");
+            myColor = 'black'; // Joiners are always black
+            connectToRoom();
+        }
+
+        function connectToRoom() {
+            socket.emit('joinRoom', roomId);
+            
+            document.getElementById('lobby').style.display = 'none';
+            document.getElementById('game').style.display = 'block';
+            document.getElementById('roomInfo').innerText = `Oda: ${roomId} (${myColor === 'red' ? 'Kırmızı' : 'Siyah'})`;
+            
+            initBoardState();
+            renderBoard();
+            updateTurnDisplay();
+        }
+
+        function handlePieceClick(r, c, color) {
+            if (!gameActive || currentTurn !== myColor || color !== myColor) return;
+            selectedPiece = { r, c };
+            renderBoard();
+            highlightValidMoves(r, c);
+        }
+
+        function handleSquareClick(r, c) {
+            if (!selectedPiece) return;
+            
+            // Basic move validation (no forced jumps enforced for simplicity in this basic version)
+            const sr = selectedPiece.r;
+            const sc = selectedPiece.c;
+            const dr = r - sr;
+            const dc = c - sc;
+            const piece = boardState[sr][sc];
+
+            let isValid = false;
+            let jumped = null;
+
+            // Direction allowed
+            const isForward = (myColor === 'red' && dr < 0) || (myColor === 'black' && dr > 0);
+            
+            if (Math.abs(dr) === 1 && Math.abs(dc) === 1 && !boardState[r][c] && (isForward || piece.isKing)) {
+                // Regular move
+                isValid = true;
+            } else if (Math.abs(dr) === 2 && Math.abs(dc) === 2 && !boardState[r][c] && (isForward || piece.isKing)) {
+                // Jump
+                const mr = sr + dr/2;
+                const mc = sc + dc/2;
+                const middlePiece = boardState[mr][mc];
+                if (middlePiece && middlePiece.color !== myColor) {
+                    isValid = true;
+                    jumped = { r: mr, c: mc };
+                }
+            }
+
+            if (isValid) {
+                executeMove(sr, sc, r, c, jumped, myColor);
+                socket.emit('gameAction', { room: roomId, action: 'move', data: { sr, sc, r, c, jumped, color: myColor } });
+            }
+            
+            selectedPiece = null;
+            renderBoard();
+        }
+
+        function highlightValidMoves(r, c) {
+            // Simplified highlight for visual feedback
+            // Just clears and lets user click. 
+        }
+
+        function executeMove(sr, sc, er, ec, jumped, color) {
+            const piece = boardState[sr][sc];
+            boardState[sr][sc] = null;
+            boardState[er][ec] = piece;
+
+            if (jumped) {
+                boardState[jumped.r][jumped.c] = null;
+            }
+
+            // King promotion
+            if ((color === 'red' && er === 0) || (color === 'black' && er === 7)) {
+                piece.isKing = true;
+            }
+
+            currentTurn = currentTurn === 'red' ? 'black' : 'red';
+            selectedPiece = null;
+            renderBoard();
+            updateTurnDisplay();
+            
+            // Basic win check: count pieces
+            let redCount = 0, blackCount = 0;
+            boardState.forEach(row => row.forEach(p => {
+                if(p && p.color === 'red') redCount++;
+                if(p && p.color === 'black') blackCount++;
+            }));
+            if (redCount === 0 || blackCount === 0) {
+                gameActive = false;
+                document.getElementById('turnInfo').innerText = redCount === 0 ? "Siyah Kazandı!" : "Kırmızı Kazandı!";
+            }
+        }
+
+        function updateTurnDisplay() {
+            if (!gameActive) return;
+            const ti = document.getElementById('turnInfo');
+            if (currentTurn === myColor) {
+                ti.innerText = "Sıra Sende";
+                ti.style.color = '#10b981'; // Green
+            } else {
+                ti.innerText = "Sıra Rakipte";
+                ti.style.color = 'gray';
+            }
+        }
+
+        function resetGameAction() {
+            socket.emit('gameAction', { room: roomId, action: 'reset', data: {} });
+            resetLocalGame();
+        }
+
+        function resetLocalGame() {
+            initBoardState();
+            currentTurn = 'red';
+            gameActive = true;
+            selectedPiece = null;
+            renderBoard();
+            updateTurnDisplay();
+        }
+
+        socket.on('gameAction', ({ action, data }) => {
+            if (action === 'move') {
+                executeMove(data.sr, data.sc, data.r, data.c, data.jumped, data.color);
+            } else if (action === 'reset') {
+                resetLocalGame();
+            }
+        });
+    </script>
+</body>
+</html>
