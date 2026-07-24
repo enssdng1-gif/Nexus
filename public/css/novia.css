@@ -181,10 +181,7 @@
 
 /* ---- MOBİL DÜZELTMELER ---- */
 @media (max-width: 768px) {
-    /* Telefonda Novia bölümünü tamamen gizle */
-    #home {
-        display: none !important;
-    }
+    /* Telefonda Novia bölümü gizlenmeyecek (Yapay zeka mobilde de görünecek) */
 
     /* Telefonda input alanı düzeltme */
     .novia-input-area {
