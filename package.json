@@ -2,13 +2,34 @@
   "name": "nexus",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "electron-main.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "electron:start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.nexus.app",
+    "productName": "Nexus Platform",
+    "directories": {
+      "output": "public/downloads"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "**/*",
+      "!node_modules/electron",
+      "!node_modules/electron-builder"
+    ]
   },
   "keywords": [],
-  "author": "",
+  "author": "Enexs",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -17,5 +38,9 @@
     "express": "^5.2.1",
     "nodemailer": "^8.0.11",
     "socket.io": "^4.8.3"
+  },
+  "devDependencies": {
+    "electron": "^43.2.0",
+    "electron-builder": "^26.15.3"
   }
 }
