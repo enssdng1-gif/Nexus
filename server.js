@@ -57,6 +57,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ─── SOCKET.IO ────────────────────────────────────────────────────────────────
 io.on('connection', (socket) => {
     const ip = getClientIp(socket.handshake.headers, socket.handshake.address);
+    const deviceId = socket.handshake.query.deviceId || 'Bilinmiyor';
 
     // Banlı ise hemen at
     if (bannedIPs.includes(ip)) {
@@ -66,7 +67,8 @@ io.on('connection', (socket) => {
     }
 
     socket.clientIp = ip;  // IP'yi sakla
-    console.log(`[CONNECT] ${socket.id} | IP: ${ip}`);
+    socket.deviceId = deviceId; // Cihaz ID'sini sakla
+    console.log(`[CONNECT] ${socket.id} | IP: ${ip} | Device: ${deviceId}`);
 
     socket.on('joinRoom', (room) => {
         socket.join(room);
@@ -103,6 +105,7 @@ app.get('/api/bot/users', (req, res) => {
         users.push({
             socket_id: s.id,
             ip:    s.clientIp || 'bilinmiyor',
+            device_id: s.deviceId || 'Bilinmiyor',
             rooms: Array.from(s.rooms).filter(r => r !== s.id)
         });
     });

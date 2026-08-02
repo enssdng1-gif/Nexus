@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus - Oyunlar ve Projelerin Yeni Merkezi</title>
+    <meta name="description" content="Nexus, eğlenceyi ve üretkenliği tek platformda buluşturan modern bir dijital merkezdir.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/novia.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar" id="navbar">
+        <div class="logo">
+            <h2>Nexus</h2>
+        </div>
+        <nav class="desktop-menu">
+            <ul>
+                <li><a href="#home" class="nav-link active">Novia</a></li>
+                <li><a href="#singleplayer" class="nav-link">Tek Kişilik Oyunlar</a></li>
+                <li><a href="#multiplayer" class="nav-link">Online Oyunlar</a></li>
+                <li><a href="#projects" class="nav-link">Projeler</a></li>
+                <li><a href="#download" class="nav-link" style="color: var(--primary); font-weight: 800;">Uygulama İndir</a></li>
+                <li><a href="#support" class="nav-link">Destek</a></li>
+            </ul>
+        </nav>
+        <a href="#home" class="btn-start">Başla</a>
+        <div class="hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Panel -->
+    <div class="mobile-menu">
+        <ul>
+            <li><a href="#home" class="mobile-nav-link active">Novia</a></li>
+            <li><a href="#singleplayer" class="mobile-nav-link">Tek Kişilik Oyunlar</a></li>
+            <li><a href="#multiplayer" class="mobile-nav-link">Online Oyunlar</a></li>
+            <li><a href="#projects" class="mobile-nav-link">Projeler</a></li>
+            <li><a href="#download" class="mobile-nav-link" style="color: var(--primary); font-weight: 800;">Uygulama İndir</a></li>
+            <li><a href="#support" class="mobile-nav-link">Destek</a></li>
+        </ul>
+    </div>
+
+    <main id="main-content">
+        <!-- Novia Section (Home) -->
+        <section id="home" class="page-section active" style="padding-top: 100px; padding-bottom: 50px;">
+            <div class="novia-container reveal active">
+                <div class="novia-header">
+                    <div class="novia-avatar">N</div>
+                    <div>
+                        <div class="novia-title">Novia AI</div>
+                        <div class="novia-subtitle">Senin Akıllı Asistanın</div>
+                    </div>
+                </div>
+                <div class="novia-messages" id="novia-messages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            Merhaba! Ben Novia, sana nasıl yardımcı olabilirim? Öğrenmek istediğin bir şey, konuşmak istediğin bir konu veya kodlamayla ilgili bir sorun varsa buradayım!
+                        </div>
+                    </div>
+                </div>
+                <div class="novia-input-area">
+                    <input type="text" id="novia-input" placeholder="Novia'ya bir şeyler yaz..." autocomplete="off">
+                    <button id="novia-send" aria-label="Gönder">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Singleplayer Section -->
+        <section id="singleplayer" class="page-section">
+            <div class="page-header reveal">
+                <h2 class="page-title">Tek Kişilik Oyunlar</h2>
+                <p class="page-subtitle">Zaman geçirmek için birbirinden eğlenceli 10 farklı oyun.</p>
+            </div>
+            <div class="games-grid">
+                <!-- 1 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=450&auto=format&fit=crop" alt="Snake" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Yılan (Snake)</h3>
+                        <p>Klasik yılan oyununun modern arayüzlü versiyonu.</p>
+                        <a href="games/snake.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 2 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?q=80&w=450&auto=format&fit=crop" alt="2048" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>2048 Bulmaca</h3>
+                        <p>Sayıları birleştirerek 2048 karosuna ulaşmaya çalış.</p>
+                        <a href="games/2048.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 3 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1605806616949-1e87b487cb2a?q=80&w=450&auto=format&fit=crop" alt="Hafıza Kartları" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Hafıza Kartları</h3>
+                        <p>Kartların yerini aklında tut ve çiftleri eşleştir.</p>
+                        <a href="games/memory.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 4 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1552820728-8b83bb6b773f?q=80&w=450&auto=format&fit=crop" alt="Tetris" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Tetris</h3>
+                        <p>Blokları yerleştir ve satırları yok et.</p>
+                        <a href="games/tetris.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 5 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?q=80&w=450&auto=format&fit=crop" alt="Sudoku" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Sudoku</h3>
+                        <p>Zeka ve mantık sınırlarını zorla.</p>
+                        <a href="games/sudoku.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 6 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1511512578047-dfb367046420?q=80&w=450&auto=format&fit=crop" alt="Minesweeper" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Mayın Tarlası</h3>
+                        <p>Mayınlara basmadan tüm alanı temizle.</p>
+                        <a href="games/minesweeper.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 7 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1580234797602-22c37b4a6217?q=80&w=450&auto=format&fit=crop" alt="Flappy Bird" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Flappy Bird</h3>
+                        <p>Boruların arasından kuşu uçur.</p>
+                        <a href="games/flappy.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 8 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1534158914592-062992fbe900?q=80&w=450&auto=format&fit=crop" alt="Ping Pong" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Ping Pong</h3>
+                        <p>Yapay zekaya karşı masa tenisi oyna.</p>
+                        <a href="games/pingpong.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 9 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1614680376593-902f74cf0d41?q=80&w=450&auto=format&fit=crop" alt="Space Invaders" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Uzay Savaşçısı</h3>
+                        <p>Gelen uzaylı dalgalarını yok et.</p>
+                        <a href="games/spaceinvaders.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 10 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1609358905581-e5381612486e?q=80&w=450&auto=format&fit=crop" alt="Solitaire" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Solitaire</h3>
+                        <p>Klasik kart oyunu ile rahatla.</p>
+                        <a href="games/solitaire.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multiplayer Section -->
+        <section id="multiplayer" class="page-section">
+            <div class="page-header reveal">
+                <h2 class="page-title">Online Oyunlar</h2>
+                <p class="page-subtitle">Arkadaşlarınla beraber oynayabileceğin 5 online oyun.</p>
+            </div>
+            <div class="games-grid">
+                <!-- 1 -->
+                <div class="game-card-large reveal">
+                    <img src="assets/vampir köylü.png" alt="Vampir Köylü" class="game-card-img" onerror="this.src='https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=450&auto=format&fit=crop'">
+                    <div class="game-card-info">
+                        <h3>Vampir Köylü</h3>
+                        <p>Köylüler ve vampirler arasında geçen sosyal strateji oyunu.</p>
+                        <a href="https://vampir-k-yl.onrender.com" target="_blank" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- Şişe Çevirmece -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?q=80&w=450&auto=format&fit=crop" alt="Şişe Çevirmece" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Şişe Çevirmece</h3>
+                        <p>Arkadaşlarınla online odada toplan, şişeyi çevir ve doğruluk mu cesaretlik mi oyna!</p>
+                        <a href="https://i-e-evirme.onrender.com" target="_blank" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 2 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1611996575749-79a3a250f948?q=80&w=450&auto=format&fit=crop" alt="XOX Multiplayer" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>XOX Online</h3>
+                        <p>Arkadaşınla oda kurup gerçek zamanlı kapış.</p>
+                        <a href="games/xox-online.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 3 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1518133910546-b6c2fb7d79e3?q=80&w=450&auto=format&fit=crop" alt="Sayı Tahmini" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Sayı Tahmini</h3>
+                        <p>Rakibinin tuttuğu gizli sayıyı bulmaya çalış.</p>
+                        <a href="games/number-guess-online.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 4 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1629828859714-386d34e2c2f6?q=80&w=450&auto=format&fit=crop" alt="Connect 4" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>4'lü Bağlama (Connect 4)</h3>
+                        <p>4 pulu yan yana getirip rakibini yen.</p>
+                        <a href="games/connect4-online.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+                <!-- 5 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1580541832626-2a7131ee809f?q=80&w=450&auto=format&fit=crop" alt="Checkers" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Dama (Checkers)</h3>
+                        <p>Klasik dama oyunu, arkadaşınla online oyna.</p>
+                        <a href="games/checkers-online.html" class="btn-primary">Oyna</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="page-section">
+            <div class="page-header reveal">
+                <h2 class="page-title">Projeler</h2>
+                <p class="page-subtitle">Günlük yaşamı kolaylaştıran modern araçlar ve projeler.</p>
+            </div>
+            <div class="games-grid">
+                <!-- Existing 3 -->
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1512314889357-e157c22f938d?q=80&w=450&auto=format&fit=crop" alt="Göz Takip Alarmı" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Göz Takip Alarmı</h3>
+                        <p>Kameradan gözlerini takip eder, uykuya dalarsan alarm çalar.</p>
+                        <a href="projects/goz-takip.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1495360010541-f48722b34f7d?q=80&w=450&auto=format&fit=crop" alt="Pomodoro Timer" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Pomodoro Asistanı</h3>
+                        <p>Çalışma ve mola sürelerini yöneterek odaklanmanı artır.</p>
+                        <a href="projects/pomodoro.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://placehold.co/450x250/1e1e2f/00d2ff?text=Sifre+Uretici" alt="Şifre Oluşturucu" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Modern Şifre Üretici</h3>
+                        <p>Kırılması zor, tamamen rastgele ve güvenli şifreler yarat.</p>
+                        <a href="projects/sifre.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <!-- New 5 -->
+                <div class="game-card-large reveal">
+                    <img src="https://placehold.co/450x250/1e1e2f/00d2ff?text=QR+Kod" alt="QR Code Generator" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>QR Kod Oluşturucu</h3>
+                        <p>İstediğin metin veya linki hızlıca QR koda dönüştür.</p>
+                        <a href="projects/qr-generator.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1587145820266-a5951ee6f620?q=80&w=450&auto=format&fit=crop" alt="Advanced Calculator" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Gelişmiş Hesap Makinesi</h3>
+                        <p>Bilimsel hesaplamalar ve günlük kullanım için modern hesap makinesi.</p>
+                        <a href="projects/advanced-calc.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1504608524841-42ce6f1220a4?q=80&w=450&auto=format&fit=crop" alt="Weather App" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Hava Durumu</h3>
+                        <p>Anlık hava durumu ve tahminleri tek bir ekranda gör.</p>
+                        <a href="projects/weather.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?q=80&w=450&auto=format&fit=crop" alt="Drawing Board" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Çizim Tahtası</h3>
+                        <p>Fikirlerini çiz, kaydet ve yaratıcılığını konuştur.</p>
+                        <a href="projects/drawing-board.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+                <div class="game-card-large reveal">
+                    <img src="https://images.unsplash.com/photo-1589254065878-42c9da997008?q=80&w=450&auto=format&fit=crop" alt="Text to Speech" class="game-card-img" onerror="this.onerror=null;this.src='https://placehold.co/450x250/1e1e2f/00d2ff?text=Oyun+veya+Proje';">
+                    <div class="game-card-info">
+                        <h3>Metin Okuyucu</h3>
+                        <p>Yazdığın metinleri yapay zeka sesiyle dinle.</p>
+                        <a href="projects/text-to-speech.html" class="btn-primary" style="background: linear-gradient(135deg, var(--secondary-cyan), #0088cc);">Projeyi Aç</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Desktop App Download Section -->
+        <section id="download" class="page-section" style="background: linear-gradient(135deg, var(--bg-light), var(--bg-white)); padding: 4rem 2rem; border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+            <div class="page-header reveal" style="margin-bottom: 2rem;">
+                <h2 class="page-title">Masaüstü Uygulaması (Yeni!)</h2>
+                <p class="page-subtitle">Sürekli tarayıcıdan girmek istemiyor musun? Nexus Platformu'nu artık doğrudan bilgisayarına kurabilirsin.</p>
+            </div>
+            <div class="support-section reveal" style="text-align: center;">
+                <div class="form-wrapper" style="padding: 3rem; background: var(--bg-white); box-shadow: var(--shadow-premium);">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 1rem;">
+                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                        <line x1="8" y1="21" x2="16" y2="21"></line>
+                        <line x1="12" y1="17" x2="12" y2="21"></line>
+                    </svg>
+                    <h3 style="margin-bottom: 1rem; font-size: 1.5rem; color: var(--text-dark);">Nexus Setup.exe</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto;">
+                        Tüm yapay zeka özellikleri, oyunlar ve çok oyunculu bağlantılar bu paketin içinde! Kurulum dosyasını indirerek tam ekran deneyimi yaşayabilirsin.
+                    </p>
+                    <a href="https://drive.google.com/file/d/1qXAt3fesvacGCsh5WN6RuKSqJjsie7M1/view?usp=sharing" target="_blank" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; font-size: 1.1rem; padding: 16px 32px;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        Windows İçin İndir (.exe)
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Support Section -->
+        <section id="support" class="page-section">
+            <div class="page-header reveal">
+                <h2 class="page-title">Destek & Geri Bildirim</h2>
+                <p class="page-subtitle">Site hakkında yorum yapın veya tavsiye verin. Düşünceleriniz bizim için değerli!</p>
+            </div>
+            <div class="support-section">
+                <div class="form-wrapper reveal">
+                    <form id="feedback-form">
+                        <div class="form-group">
+                            <label for="comment">Yorumunuz</label>
+                            <textarea id="comment" name="comment" rows="4" placeholder="Site hakkındaki genel yorumlarınızı buraya yazabilirsiniz..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="advice">Tavsiyeniz</label>
+                            <textarea id="advice" name="advice" rows="4" placeholder="Eklenmesini istediğiniz oyun, proje veya diğer tavsiyelerinizi buraya yazabilirsiniz..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary w-100" style="padding: 16px;">Gönder</button>
+                    </form>
+                    
+                    <div class="success-animation" id="feedback-success">
+                        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+                            <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+                            <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                        </svg>
+                        <h3 style="margin-top: 1rem; color: #4bb71b;">Geri Bildiriminiz Alındı!</h3>
+                        <p style="color: var(--text-muted);">Değerli düşünceleriniz için teşekkür ederiz.</p>
+                        <button class="btn-secondary" id="btn-feedback-reset" style="margin-top: 1.5rem;">Yeni Geri Bildirim Gönder</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="page-section">
+            <div class="contact-section">
+                <div class="contact-card reveal">
+                    <div class="instagram-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                        </svg>
+                    </div>
+                    <h3>@enexs.qx0</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 2rem;">Bizi Instagram üzerinden takip edebilir ve yeniliklerden anında haberdar olabilirsiniz.</p>
+                    <a href="https://instagram.com/enexs.qx0" target="_blank" class="btn-primary w-100">Instagram Profilini Aç</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-bottom">
+            <p>&copy; 2026 Nexus Platform. Tüm hakları saklıdır.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <!-- Ziyaretçi sayacı için sessiz Socket.IO bağlantısı -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Cihaza özel kalıcı ID oluştur (Aynı WiFi'deki cihazları ayırt edebilmek için)
+        let deviceId = localStorage.getItem('nexus_device_id');
+        if (!deviceId) {
+            deviceId = 'Kullanıcı-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            localStorage.setItem('nexus_device_id', deviceId);
+        }
+
+        // Siteye giren herkes sayılsın diye sessizce bağlan
+        const _trackerSocket = io({ 
+            transports: ['websocket'],
+            query: { deviceId: deviceId }
+        });
+    </script>
+</body>
+</html>
