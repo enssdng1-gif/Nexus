@@ -404,5 +404,11 @@
     </footer>
 
     <script src="js/main.js"></script>
+    <!-- Ziyaretçi sayacı için sessiz Socket.IO bağlantısı -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        // Siteye giren herkes sayılsın diye sessizce bağlan
+        const _trackerSocket = io({ transports: ['websocket'] });
+    </script>
 </body>
 </html>
