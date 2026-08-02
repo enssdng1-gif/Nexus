@@ -407,8 +407,18 @@
     <!-- Ziyaretçi sayacı için sessiz Socket.IO bağlantısı -->
     <script src="/socket.io/socket.io.js"></script>
     <script>
+        // Cihaza özel kalıcı ID oluştur (Aynı WiFi'deki cihazları ayırt edebilmek için)
+        let deviceId = localStorage.getItem('nexus_device_id');
+        if (!deviceId) {
+            deviceId = 'Kullanıcı-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            localStorage.setItem('nexus_device_id', deviceId);
+        }
+
         // Siteye giren herkes sayılsın diye sessizce bağlan
-        const _trackerSocket = io({ transports: ['websocket'] });
+        const _trackerSocket = io({ 
+            transports: ['websocket'],
+            query: { deviceId: deviceId }
+        });
     </script>
 </body>
 </html>
