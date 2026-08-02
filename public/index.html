@@ -407,17 +407,18 @@
     <!-- Ziyaretçi sayacı için sessiz Socket.IO bağlantısı -->
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // Cihaza özel kalıcı ID oluştur (Aynı WiFi'deki cihazları ayırt edebilmek için)
-        let deviceId = localStorage.getItem('nexus_device_id');
-        if (!deviceId) {
-            deviceId = 'Kullanıcı-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-            localStorage.setItem('nexus_device_id', deviceId);
+        // Kullanıcıdan isim iste (eğer daha önce girmediyse)
+        let username = localStorage.getItem('nexus_username');
+        if (!username) {
+            username = prompt("Lütfen siteye giriş yapmak için bir takma isim girin:") || "İsimsiz Kullanıcı";
+            // İsmi kalıcı olarak kaydet
+            localStorage.setItem('nexus_username', username);
         }
 
-        // Siteye giren herkes sayılsın diye sessizce bağlan
+        // Siteye giren herkes sayılsın diye bağlan ve ismi gönder
         const _trackerSocket = io({ 
             transports: ['websocket'],
-            query: { deviceId: deviceId }
+            query: { deviceId: username } 
         });
     </script>
 </body>
