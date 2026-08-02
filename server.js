@@ -15,8 +15,9 @@ const server = http.createServer(app);
 const io     = new Server(server, { cors: { origin: '*' } });
 const PORT   = process.env.PORT || 3000;
 
-// ─── BANLI IP LİSTESİ (hafızada, Render restart olunca sıfırlanır) ───────────
+// ─── BANLI IP VE İSİM LİSTESİ (hafızada, Render restart olunca sıfırlanır) ───────────
 let bannedIPs = [];
+let bannedDevices = []; // İsim ile banlananlar için
 
 // ─── GERÇEk IP'Yİ AL (Render proxy arkasında x-forwarded-for kullanılır) ─────
 function getClientIp(headers, fallback) {
@@ -69,9 +70,9 @@ io.on('connection', (socket) => {
     const ip = getClientIp(socket.handshake.headers, socket.handshake.address);
     const deviceId = socket.handshake.query.deviceId || 'Bilinmiyor';
 
-    // Banlı ise hemen at
-    if (bannedIPs.includes(ip)) {
-        console.log(`[BAN] Blocked: ${ip}`);
+    // Banlı ise hemen at (IP veya İsim)
+    if (bannedIPs.includes(ip) || bannedDevices.includes(deviceId)) {
+        console.log(`[BAN] Blocked: IP=${ip}, Name=${deviceId}`);
         socket.disconnect(true);
         return;
     }
@@ -122,43 +123,55 @@ app.get('/api/bot/users', (req, res) => {
     res.json({ success: true, count: users.length, users });
 });
 
-// IP Ban
+// Kullanıcı Banla (IP veya İsim)
 app.post('/api/bot/ban', (req, res) => {
-    const { api_key, target_ip } = req.body;
+    const { api_key, target } = req.body;
 
     if (api_key !== BOT_API_KEY) {
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
-    if (!target_ip) {
-        return res.status(400).json({ success: false, message: 'target_ip gerekli' });
+    if (!target) {
+        return res.status(400).json({ success: false, message: 'target gerekli' });
     }
 
-    // Listeye ekle
-    if (!bannedIPs.includes(target_ip)) {
-        bannedIPs.push(target_ip);
+    let banType = "";
+    // Eğer içinde nokta veya 2 nokta varsa (IP adresi formatına benziyorsa) IP ban at
+    if (target.includes('.') || target.includes(':')) {
+        if (!bannedIPs.includes(target)) bannedIPs.push(target);
+        banType = "IP";
+    } else {
+        // Aksi halde isim (device ID) banı at
+        if (!bannedDevices.includes(target)) bannedDevices.push(target);
+        banType = "İsim";
     }
 
     // Şu an bağlı soketleri at
     let kicked = 0;
     io.sockets.sockets.forEach((s) => {
-        if (s.clientIp === target_ip) {
+        if (s.clientIp === target || s.deviceId === target) {
             s.disconnect(true);
             kicked++;
         }
     });
 
-    console.log(`[BAN] ${target_ip} banlandı. ${kicked} bağlantı koparıldı.`);
-    res.json({ success: true, message: `${target_ip} banlandı. ${kicked} bağlantı koparıldı.` });
+    console.log(`[BAN] ${target} (${banType}) banlandı. ${kicked} bağlantı koparıldı.`);
+    res.json({ success: true, message: `[${banType}] ${target} banlandı. ${kicked} bağlantı koparıldı.` });
 });
 
-// IP Ban Kaldır
+// Ban Kaldır
 app.post('/api/bot/unban', (req, res) => {
-    const { api_key, target_ip } = req.body;
+    const { api_key, target } = req.body;
     if (api_key !== BOT_API_KEY) {
         return res.status(401).json({ success: false, message: 'Unauthorized' });
     }
-    bannedIPs = bannedIPs.filter(ip => ip !== target_ip);
-    res.json({ success: true, message: `${target_ip} ban kaldırıldı.` });
+    
+    if (target.includes('.') || target.includes(':')) {
+        bannedIPs = bannedIPs.filter(ip => ip !== target);
+    } else {
+        bannedDevices = bannedDevices.filter(d => d !== target);
+    }
+    
+    res.json({ success: true, message: `${target} banı kaldırıldı.` });
 });
 
 // ─── GROQ CHAT API ────────────────────────────────────────────────────────────
