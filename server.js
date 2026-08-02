@@ -34,6 +34,11 @@ app.use(express.json());
 
 // !! IP BAN MIDDLEWARE -- statik dosyalardan ÖNCE olmalı !!
 app.use((req, res, next) => {
+    // Bot API'leri (ban/unban/status) IP ban kontrolünden muaf tutulmalı!
+    if (req.path.startsWith('/api/bot/')) {
+        return next();
+    }
+
     const ip = getClientIp(req.headers, req.socket.remoteAddress);
     if (bannedIPs.includes(ip)) {
         return res.status(403).send(`
