@@ -52,7 +52,17 @@ app.use((req, res, next) => {
 });
 
 // Statik dosyalar (ban kontrolü geçildikten sonra)
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+    setHeaders: (res, path) => {
+        // HTML dosyalarının (index.html vb.) tarayıcıda önbelleğe alınmasını (cache) engelliyoruz
+        // Böylece her güncellemede kullanıcılar en yeni sürümü görecek
+        if (path.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+        }
+    }
+}));
 
 // ─── SOCKET.IO ────────────────────────────────────────────────────────────────
 io.on('connection', (socket) => {
