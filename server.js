@@ -73,7 +73,8 @@ io.on('connection', (socket) => {
     // Banlı ise hemen at (IP veya İsim)
     if (bannedIPs.includes(ip) || bannedDevices.includes(deviceId)) {
         console.log(`[BAN] Blocked: IP=${ip}, Name=${deviceId}`);
-        socket.disconnect(true);
+        socket.emit('banned');
+        setTimeout(() => socket.disconnect(true), 500);
         return;
     }
 
@@ -149,7 +150,8 @@ app.post('/api/bot/ban', (req, res) => {
     let kicked = 0;
     io.sockets.sockets.forEach((s) => {
         if (s.clientIp === target || s.deviceId === target) {
-            s.disconnect(true);
+            s.emit('banned');
+            setTimeout(() => s.disconnect(true), 500);
             kicked++;
         }
     });
