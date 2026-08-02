@@ -10,6 +10,17 @@
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
+    <!-- Hoş Geldin İsim Ekranı -->
+    <div id="welcomeOverlay" class="welcome-overlay hidden">
+        <div class="welcome-modal">
+            <h2>Nexus'a Hoş Geldiniz</h2>
+            <p>Lütfen devam etmek için bir takma isim girin.</p>
+            <form id="welcomeForm" onsubmit="return false;">
+                <input type="text" id="welcomeInput" class="welcome-input" placeholder="İsminiz..." required autocomplete="off" maxlength="20">
+                <button type="submit" class="welcome-btn">Giriş Yap</button>
+            </form>
+        </div>
+    </div>
 
     <!-- Header / Navbar -->
     <header class="navbar" id="navbar">
@@ -407,18 +418,40 @@
     <!-- Ziyaretçi sayacı için sessiz Socket.IO bağlantısı -->
     <script src="/socket.io/socket.io.js"></script>
     <script>
-        // Kullanıcıdan isim iste (eğer daha önce girmediyse)
-        let username = localStorage.getItem('nexus_username');
-        if (!username) {
-            username = prompt("Lütfen siteye giriş yapmak için bir takma isim girin:") || "İsimsiz Kullanıcı";
-            // İsmi kalıcı olarak kaydet
-            localStorage.setItem('nexus_username', username);
-        }
+        document.addEventListener("DOMContentLoaded", () => {
+            const overlay = document.getElementById('welcomeOverlay');
+            const form = document.getElementById('welcomeForm');
+            const input = document.getElementById('welcomeInput');
+            
+            let username = localStorage.getItem('nexus_username');
+            let _trackerSocket = null;
 
-        // Siteye giren herkes sayılsın diye bağlan ve ismi gönder
-        const _trackerSocket = io({ 
-            transports: ['websocket'],
-            query: { deviceId: username } 
+            function initSocket(name) {
+                // Sadece isim belli olduktan sonra sunucuya bağlan
+                _trackerSocket = io({ 
+                    transports: ['websocket'],
+                    query: { deviceId: name } 
+                });
+            }
+
+            if (!username) {
+                // İsim yoksa ekranı göster
+                overlay.classList.remove('hidden');
+                input.focus();
+                
+                // Form gönderilince
+                form.addEventListener('submit', () => {
+                    const val = input.value.trim();
+                    if (val) {
+                        localStorage.setItem('nexus_username', val);
+                        overlay.classList.add('hidden'); // Ekranı gizle
+                        initSocket(val); // Soketi başlat
+                    }
+                });
+            } else {
+                // İsim zaten varsa direkt bağlan
+                initSocket(username);
+            }
         });
     </script>
 </body>
