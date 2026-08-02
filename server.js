@@ -8,6 +8,14 @@ const fs = require('fs');
 require('dotenv').config();
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
+const BOT_API_KEY = process.env.BOT_API_KEY || 'gizli_anahtar_123'; // Telegram bot ile haberleşmek için
+const BANNED_IPS_FILE = path.join(__dirname, 'banned_ips.json');
+
+// Yasaklı IP'leri yükle
+let bannedIPs = [];
+if (fs.existsSync(BANNED_IPS_FILE)) {
+    bannedIPs = JSON.parse(fs.readFileSync(BANNED_IPS_FILE, 'utf8'));
+}
 
 
 const app = express();
@@ -23,9 +31,34 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// IP Ban Middleware
+app.use((req, res, next) => {
+    let clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+    if (clientIp && clientIp.includes('::ffff:')) {
+        clientIp = clientIp.split('::ffff:')[1];
+    }
+    if (bannedIPs.includes(clientIp)) {
+        return res.status(403).send('Erişiminiz engellenmiştir.');
+    }
+    next();
+});
+
 // Socket.io Multiplayer Logic
 io.on('connection', (socket) => {
-    console.log('A user connected:', socket.id);
+    let clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
+    if (clientIp && clientIp.includes('::ffff:')) {
+        clientIp = clientIp.split('::ffff:')[1];
+    }
+    if (bannedIPs.includes(clientIp)) {
+        console.log(`Banned IP tried to connect: ${clientIp}`);
+        socket.disconnect();
+        return;
+    }
+    
+    // IP adresini socket'e ekleyelim ki banlarken bulabilelim
+    socket.ip_address = clientIp;
+
+    console.log('A user connected:', socket.id, 'IP:', clientIp);
 
     // Join a specific game room
     socket.on('joinRoom', (room) => {
@@ -52,6 +85,58 @@ io.on('connection', (socket) => {
 });
 
 const https = require('https');
+
+// ==========================================
+// TELEGRAM BOT API ENDPOINTS
+// ==========================================
+app.get('/api/bot/status', (req, res) => {
+    const activeUsers = io.engine.clientsCount;
+    res.json({
+        success: true,
+        online: activeUsers,
+        status: "OK",
+        uptime: process.uptime()
+    });
+});
+
+app.get('/api/bot/users', (req, res) => {
+    const users = [];
+    io.sockets.sockets.forEach((s) => {
+        users.push({
+            socket_id: s.id,
+            ip: s.ip_address || 'bilinmiyor',
+            rooms: Array.from(s.rooms).filter(r => r !== s.id)
+        });
+    });
+    res.json({ success: true, count: users.length, users });
+});
+
+app.post('/api/bot/ban', (req, res) => {
+    const { api_key, target_ip } = req.body;
+    if (api_key !== BOT_API_KEY) {
+        return res.status(401).json({ success: false, message: 'Unauthorized' });
+    }
+    if (!target_ip) {
+        return res.status(400).json({ success: false, message: 'target_ip required' });
+    }
+
+    if (!bannedIPs.includes(target_ip)) {
+        bannedIPs.push(target_ip);
+        fs.writeFileSync(BANNED_IPS_FILE, JSON.stringify(bannedIPs, null, 2));
+    }
+    
+    // Mevcut bağlantıları kopar
+    let kickedCount = 0;
+    io.sockets.sockets.forEach((s) => {
+        if (s.ip_address === target_ip) {
+            s.disconnect();
+            kickedCount++;
+        }
+    });
+
+    res.json({ success: true, message: `IP banlandı. ${kickedCount} bağlantı koparıldı.` });
+});
+// ==========================================
 
 // Chat endpoint for Novia AI
 app.post('/api/chat', async (req, res) => {
