@@ -11,10 +11,16 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const BOT_API_KEY = process.env.BOT_API_KEY || 'gizli_anahtar_123'; // Telegram bot ile haberleşmek için
 const BANNED_IPS_FILE = path.join(__dirname, 'banned_ips.json');
 
-// Yasaklı IP'leri yükle
+// Yasaklı IP'leri yükle (hafızada tut - Render'da dosya sistemi geçici)
 let bannedIPs = [];
 if (fs.existsSync(BANNED_IPS_FILE)) {
-    bannedIPs = JSON.parse(fs.readFileSync(BANNED_IPS_FILE, 'utf8'));
+    try { bannedIPs = JSON.parse(fs.readFileSync(BANNED_IPS_FILE, 'utf8')); } catch(e) {}
+}
+
+// Gerçek IP'yi al (Render proxy'nin arkasında x-forwarded-for kullanılır)
+function getClientIp(headers, fallback) {
+    const forwarded = headers['x-forwarded-for'] || headers['x-real-ip'] || fallback || '';
+    return forwarded.split(',')[0].trim().replace('::ffff:', '');
 }
 
 
@@ -31,34 +37,31 @@ app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// IP Ban Middleware
+// IP Ban Middleware (HTTP istekleri için)
 app.use((req, res, next) => {
-    let clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
-    if (clientIp && clientIp.includes('::ffff:')) {
-        clientIp = clientIp.split('::ffff:')[1];
-    }
+    const clientIp = getClientIp(req.headers, req.socket.remoteAddress);
     if (bannedIPs.includes(clientIp)) {
-        return res.status(403).send('Erişiminiz engellenmiştir.');
+        return res.status(403).send('<h1>Erişiminiz engellenmiştir.</h1>');
     }
     next();
 });
 
 // Socket.io Multiplayer Logic
 io.on('connection', (socket) => {
-    let clientIp = socket.handshake.headers['x-forwarded-for'] || socket.handshake.address;
-    if (clientIp && clientIp.includes('::ffff:')) {
-        clientIp = clientIp.split('::ffff:')[1];
-    }
+    const clientIp = getClientIp(
+        socket.handshake.headers,
+        socket.handshake.address
+    );
+
+    // Banlı IP'yi bağlanınca hemen at
     if (bannedIPs.includes(clientIp)) {
         console.log(`Banned IP tried to connect: ${clientIp}`);
-        socket.disconnect();
+        socket.disconnect(true);
         return;
     }
-    
-    // IP adresini socket'e ekleyelim ki banlarken bulabilelim
-    socket.ip_address = clientIp;
 
-    console.log('A user connected:', socket.id, 'IP:', clientIp);
+    socket.ip_address = clientIp;
+    console.log(`User connected: ${socket.id} | IP: ${clientIp}`);
 
     // Join a specific game room
     socket.on('joinRoom', (room) => {
@@ -122,19 +125,20 @@ app.post('/api/bot/ban', (req, res) => {
 
     if (!bannedIPs.includes(target_ip)) {
         bannedIPs.push(target_ip);
-        fs.writeFileSync(BANNED_IPS_FILE, JSON.stringify(bannedIPs, null, 2));
+        // Dosyaya kaydetmeye çalış (Render'da geçici ama yine de dene)
+        try { fs.writeFileSync(BANNED_IPS_FILE, JSON.stringify(bannedIPs, null, 2)); } catch(e) {}
     }
     
-    // Mevcut bağlantıları kopar
+    // Şu an bağlı tüm soketleri tara ve bu IP'den olanları at
     let kickedCount = 0;
     io.sockets.sockets.forEach((s) => {
         if (s.ip_address === target_ip) {
-            s.disconnect();
+            s.disconnect(true);
             kickedCount++;
         }
     });
 
-    res.json({ success: true, message: `IP banlandı. ${kickedCount} bağlantı koparıldı.` });
+    res.json({ success: true, message: `${target_ip} banlandı. ${kickedCount} bağlantı koparıldı.` });
 });
 // ==========================================
 
